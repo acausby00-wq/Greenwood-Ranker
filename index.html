@@ -50,6 +50,8 @@ body.holiday .title{font-size:2.9rem}
 .tv small{font-size:1rem;font-weight:400;color:var(--muted)}
 .bar{position:relative;height:.55rem;border-radius:1rem;background:var(--lift);margin:.3rem 0}
 .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:1rem;background:var(--accent)}
+.bar i.cg{background:var(--good)}.bar i.cy{background:var(--warn)}.bar i.cr{background:var(--bad)}
+.trend{display:block;font-size:.8rem;font-weight:600;line-height:1.15}
 .bar b{position:absolute;top:-.2rem;bottom:-.2rem;width:2px;background:var(--text)}
 .tn{font-size:.88rem;color:var(--muted);white-space:nowrap}
 .st{font-size:.95rem;font-weight:600;white-space:nowrap}
@@ -71,12 +73,11 @@ td{padding:.15rem .4rem;border-bottom:1px solid var(--soft);text-align:center;wh
 td.l,th.l{text-align:left}
 .v{font-size:1.3rem;font-weight:600}.of{font-size:.85rem;color:var(--muted)}
 .det{display:block;font-size:.74rem;color:var(--muted);line-height:1.1}
+.det.cr{color:var(--bad)}
 .name{font-size:1.35rem;font-weight:700}
 .rb{display:inline-flex;align-items:center;justify-content:center;width:1.8rem;height:1.8rem;border-radius:50%;font-weight:700;background:var(--lift);color:var(--muted)}
 .rb.g{background:#d9a117;color:#1c1400}.rb.s{background:#b6bec9;color:#111}.rb.b{background:#b8733a;color:#fff}
 .pill{display:inline-block;padding:.1rem .7rem;border-radius:2rem;font-weight:700;background:var(--lift);border:1px solid var(--mid)}
-.mini{width:5rem;height:.35rem;margin:.1rem auto 0;border-radius:1rem;background:var(--lift);overflow:hidden}
-.mini i{display:block;height:100%;background:var(--accent)}
 tr.store td{background:var(--surf);font-weight:600;border-bottom:none}
 .pay{font-size:1rem;font-weight:600}
 
@@ -118,7 +119,7 @@ body.holiday .snow{display:block}
 const SHEET_ID = "10ZkYLK9DQbt5s3IJe1whZ0jtyHHX8gOEsn1-LmfuNMM";
 const csv = gid => `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${gid}`;
 const SOCIAL_GOAL = 15;      // social media posts per rep, per month
-const PAYABLE_AT = 0.8;      // store categories pay from 80% of the official (MyCS) goal
+const STRETCH = 1.25;        // strive for 125% of the official goal; 100% is the floor
 
 // December team assignments. Add every rep to turn Team Standings on, e.g. "Alex": "Team Clove"
 const DEC_TEAMS = {};
@@ -181,8 +182,7 @@ function readGoals(rows) {
   });
   const quality = { csat: num(find('CSAT')[1]), p360: pct(find('P360 Attach')[1]), premium: pct(find('Premium Rate Plan Mix')[1]),
     vaf: num(find('VAF per Box')[1]), apk: num(find('Accessories per Kit (APK)')[1]), gph: num(find('GP per Labor Hour')[1]) };
-  const floors = { voice: num(find('Net Voice Floor per Rep')[1]) ?? 11, bh: num(find('Net BTS + HSI Floor per Rep')[1]) ?? 7,
-    punch: pct(find('Perfect Punch Qualifier')[1]) ?? 90 };
+  const punchMin = pct(find('Perfect Punch Qualifier')[1]) ?? 90;
   const day = re => num((rows.find(r => re.test(r[0] || '')) || [])[1]);   // "Selling days ..." or "Days ..."
   const days = { total: day(/days in month$/i), gone: day(/days elapsed$/i), left: day(/days remaining$/i) };
   const reps = [];
@@ -192,7 +192,7 @@ function readGoals(rows) {
     if (num(r[3]) > 0) reps.push({ name: r[0], goal: { voice: num(r[3]), bts: num(r[4]), hsi: num(r[5]), ban: num(r[6]) } });
   }
   if (!reps.length || !store.voice.working || !days.total || days.gone === null) throw new Error('Could not read the December Goals tab.');
-  return { store, quality, floors, days, reps };
+  return { store, quality, punchMin, days, reps };
 }
 
 function readActuals(rows, goals) {
@@ -266,67 +266,87 @@ async function loadLive(src) {
 function score(rep) {
   let sum = 0, w = 0;
   Object.entries(WEIGHTS).forEach(([k, wt]) => {
-    const v = rep.val[k], g = rep.goal[k];
+    const v = rep.val[k], g = ['voice','bts','hsi','ban'].includes(k) ? rep.goal[k] / STRETCH : rep.goal[k];
     if (wt && v !== null && g > 0) { sum += (v / g) * 100 * wt; w += wt; }  // blank metrics are skipped, not zeroed
   });
   return w ? sum / w : 0;
 }
 
-function tile({ label, actual, goal, payAt, official, kind = '', note, extra = '', perDay = null }, days) {
-  const has = actual !== null && actual !== undefined, rate = kind === 'rate$';
-  const f = v => show(v, kind === '$' || rate ? '$' : '');
-  const fill = has && goal ? Math.max(0, Math.min(100, actual / goal * 100)) : 0;
-  const expected = rate ? goal : goal * days.gone / days.total;
-  let status = '<span class="cm">Not entered yet</span>';
-  if (has) status = payAt !== null && actual >= payAt ? '<span class="cg">✓ Payable</span>'
-    : actual >= expected ? '<span class="cg">▲ On pace</span>' : `<span class="${actual >= expected * .8 ? 'cy' : 'cr'}">▼ Behind pace</span>`;
-  const need = perDay !== null ? `${perDay.toFixed(1)} / day to goal` : has && !rate && goal > actual && days.left > 0 ? `${show(kind === '$' ? Math.round((goal - actual) / days.left) : (goal - actual) / days.left, kind === '$' ? '$' : '')} / day to goal` : '';
-  const sub = note || (payAt !== null ? `Payable at ${f(payAt)}` : `Official goal ${f(official)}`);
-  return `<div class="tile ${extra}"><div class="tl">${label}</div><div class="tv">${has ? f(kind === '$' ? Math.round(actual) : actual) : '—'} <small>/ ${f(goal)}</small></div>
-    <div class="bar"><i style="width:${fill}%"></i>${payAt !== null && goal ? `<b style="left:${Math.min(100, payAt / goal * 100)}%" title="Payable line"></b>` : ''}</div>
-    <div class="st">${status}</div><div class="tn">${sub}</div><div class="tn">${need}&nbsp;</div></div>`;
+// Month-end projection at the current pace, as a % of the 100% goal
+const trendOf = (actual, goal, days) => actual === null || actual === undefined || !days.gone || !(goal > 0) ? null : actual / days.gone * days.total / goal * 100;
+const tierCls = (p, hasStretch = true) => p >= (hasStretch ? STRETCH * 100 : 100) - 1e-6 ? 'cg' : hasStretch && p >= 100 - 1e-6 ? 'cy' : 'cr';
+
+// Store cards: big number = trending % to goal. The line on the bar is the 100% mark; a full bar is 125%.
+function tile({ label, actual, goal, stretch = null, kind = '', note = '', extra = '', perDay = null }, days) {
+  const rate = kind === 'rate$', isMoney = rate || kind === '$';
+  const f = v => show(v, isMoney ? '$' : '');
+  const has = actual !== null && actual !== undefined;
+  const p = !has || !(goal > 0) ? null : rate ? actual / goal * 100 : trendOf(actual, goal, days);   // a per-box rate doesn't project
+  const tone = p === null ? 'cm' : tierCls(p, stretch !== null);
+  const width = p === null ? 0 : Math.max(0, Math.min(100, p / STRETCH));
+  const need = (line, given) => {
+    const gap = line - actual;
+    if (rate) return `+${f(gap)} per box`;
+    const left = isMoney ? money(Math.ceil(gap)) : r1(gap);
+    if (days.left <= 0) return left;
+    const daily = given ?? gap / days.left;
+    return `${left} · ${isMoney ? money(Math.round(daily)) : daily.toFixed(1)} / day`;
+  };
+  let first = 'Not entered yet', second = stretch !== null ? `125% is ${f(stretch)}` : note;
+  if (has) {
+    first = actual >= goal ? '<span class="cg">✓ 100% reached</span>' : `To 100%: ${need(goal)}`;
+    if (stretch !== null) second = actual >= stretch ? '<span class="cg">★ 125% reached</span>' : `To 125%: ${need(stretch, perDay)}`;
+  }
+  return `<div class="tile ${extra}"><div class="tl">${label}</div>
+    <div class="tv"><span class="${tone}">${p === null ? '—' : show(Math.floor(p + 1e-6)) + '%'}</span> <small>${rate ? 'to goal' : 'trending'}</small></div>
+    <div class="tn">${has ? `${f(kind === '$' ? Math.round(actual) : actual)} of ${f(goal)}` : `Goal ${f(goal)}`}</div>
+    <div class="bar"><i class="${tone}" style="width:${width}%"></i><b style="left:${100 / STRETCH}%" title="100% mark"></b></div>
+    <div class="st">${first}</div><div class="tn">${second || '&nbsp;'}</div></div>`;
 }
 
 function renderLive({ goals, data, pacing, payout }) {
-  const { days, store: sg, quality: q, floors } = goals;
+  const { days, store: sg, quality: q, punchMin } = goals;
   const actual = k => pacing && pacing[k] ? pacing[k].actual : data.store[k];
   const target = k => Math.round(pacing && pacing[k] ? pacing[k].target : sg[k].working);
-  const payAt = k => Math.ceil(sg[k].official * PAYABLE_AT - 1e-9);
+  const floor = k => Math.round(sg[k].official);   // 100% of the official goal
   const socialGoal = SOCIAL_GOAL * data.reps.length;
   const perDay = k => pacing && pacing[k] ? pacing[k].perDay : null;
 
   const vaf = payout.vaf ?? data.store.vaf;
+  const units = (label, k) => ({ label, actual: actual(k), goal: floor(k), stretch: target(k), perDay: perDay(k) });
   const tiles = [
-    { label: 'Postpaid Voice', actual: actual('voice'), goal: target('voice'), payAt: payAt('voice'), perDay: perDay('voice') },
-    { label: 'BTS + HSI', actual: actual('bts'), goal: target('bts'), payAt: payAt('bts'), perDay: perDay('bts') },
-    { label: 'HSI', actual: actual('hsi'), goal: target('hsi'), payAt: payAt('hsi'), perDay: perDay('hsi') },
-    { label: 'VAF per Box', actual: vaf, goal: q.vaf, payAt: q.vaf * PAYABLE_AT, kind: 'rate$' },
-    { label: 'Accessory GP', actual: payout.acc, goal: Math.round(sg.acc.working), payAt: Math.ceil(sg.acc.official * PAYABLE_AT), kind: '$' },
-    { label: 'New BAN', actual: actual('ban'), goal: target('ban'), payAt: null, official: sg.ban.official, perDay: perDay('ban') },
-    { label: '📱 Social Media', actual: data.store.social, goal: socialGoal, payAt: null, note: `${SOCIAL_GOAL} posts per rep`, extra: 'social' }
+    units('Postpaid Voice', 'voice'),
+    units('BTS + HSI', 'bts'),
+    units('HSI', 'hsi'),
+    { label: 'VAF per Box', actual: vaf, goal: q.vaf, stretch: q.vaf * STRETCH, kind: 'rate$' },
+    { label: 'Accessory GP', actual: payout.acc, goal: Math.ceil(sg.acc.official), stretch: Math.round(sg.acc.working), kind: '$' },
+    units('New BAN', 'ban'),
+    { label: '📱 Social Media', actual: data.store.social, goal: socialGoal, note: `${SOCIAL_GOAL} posts per rep`, extra: 'social' }
   ];
 
   const reps = data.reps.map(r => ({ ...r, score: score(r) })).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
-  const share = days.gone / days.total;
 
-  // Volume is colored against today's pace; quality against the goal itself
+  // Unit cells show the 100% goal and trending %. Green = trending 125%+, gold = 100%+, red = under.
+  const floorOf = g => Math.ceil(g / STRETCH - 1e-9);    // the sheet lists rep goals at 125%
+  const trendLine = (v, p, cls) => p === null || v < 0 ? '' : `<span class="trend ${cls}">${Math.floor(p + 1e-6)}% trend</span>`;
   const volCell = (r, k) => {
-    const v = r.val[k], g = r.goal[k], exp = g * share, d = r.det[k];
-    const cls = v >= exp ? 'cg' : v >= exp * .8 ? 'cy' : 'cr';
-    return `<td><span class="v ${cls}">${show(v)}</span> <span class="of">/ ${Math.round(g)}</span>${d && d.official ? '<span class="det">CSBI official</span>' : d && d.deact ? `<span class="det">sold ${d.sold} · deacts ${show(d.deact)}</span>` : ''}</td>`;
+    const v = r.val[k], p = trendOf(v, r.goal[k] / STRETCH, days), d = r.det[k], cls = p === null ? 'cm' : tierCls(p);
+    return `<td><span class="v ${cls}">${show(v)}</span> <span class="of">/ ${floorOf(r.goal[k])}</span>${trendLine(v, p, cls)}${d && d.official ? '<span class="det">CSBI official</span>' : d && d.deact ? `<span class="det">sold ${d.sold} · deacts ${show(d.deact)}</span>` : ''}</td>`;
   };
   const socialCell = r => {
     const v = r.val.social; if (v === null) return '<td class="cm">—</td>';
-    const exp = SOCIAL_GOAL * share, cls = v >= SOCIAL_GOAL || v >= exp ? 'cg' : v >= exp * .8 ? 'cy' : 'cr';
-    return `<td><span class="v ${cls}">${v}</span> <span class="of">/ ${SOCIAL_GOAL}</span>${v >= SOCIAL_GOAL ? ' ✓' : ''}<div class="mini"><i style="width:${Math.min(100, v / SOCIAL_GOAL * 100)}%"></i></div></td>`;
+    const p = trendOf(v, SOCIAL_GOAL, days), cls = v >= SOCIAL_GOAL ? 'cg' : p === null ? 'cm' : tierCls(p, false);
+    return `<td><span class="v ${cls}">${v}</span> <span class="of">/ ${SOCIAL_GOAL}</span>${v >= SOCIAL_GOAL ? ' ✓' : trendLine(v, p, cls)}</td>`;
   };
   const QUAL = [['csat','CSAT',''],['p360','P360','%'],['premium','Premium','%'],['vaf','VAF','$'],['apk','APK',''],['gph','GP / Hr','$']];
-  const qualCell = (v, g, kind) => `<td class="${v === null ? 'cm' : colorCls(v / g * 100)}">${show(v, kind)}</td>`;
-  const payCell = r => {
-    const needV = Math.max(0, floors.voice - r.val.voice), needB = Math.max(0, floors.bh - (r.val.bts + r.val.hsi));
-    if (needV || needB) return `<td class="l pay cy">Need ${[needV ? needV + ' Voice' : '', needB ? needB + ' BTS/HSI' : ''].filter(Boolean).join(' · ')}</td>`;
-    if (r.punch !== null && r.punch < floors.punch) return `<td class="l pay cr">Punch ${r1(r.punch)}% (need ${floors.punch}%)</td>`;
-    return `<td class="l pay cg">✓ ${r.punch === null ? 'Units met' : 'Payable'}</td>`;
+  const qualCell = (v, g, kind) => `<td class="${v === null ? 'cm' : v >= g ? 'cg' : 'cr'}">${show(v, kind)}</td>`;
+  // Units each rep still needs to reach 100%
+  const CORE = [['voice','Voice'],['bts','BTS'],['hsi','HSI']];
+  const atFloor = r => CORE.every(([k]) => r.val[k] >= floorOf(r.goal[k]));
+  const needCell = r => {
+    const punch = r.punch !== null && r.punch < punchMin ? `<span class="det cr">Punch ${r1(r.punch)}% (need ${punchMin}%)</span>` : '';
+    if (!atFloor(r)) return `<td class="l pay">${CORE.map(([k, l]) => [floorOf(r.goal[k]) - r.val[k], l]).filter(([n]) => n > 0).map(([n, l]) => `${r1(n)} ${l}`).join(' · ')}${punch}</td>`;
+    return `<td class="l pay cg">${CORE.every(([k]) => r.val[k] >= r.goal[k]) ? '★ 125% on all three' : '✓ At 100% · push for 125%'}${punch}</td>`;
   };
 
   let h = `<section class="tiles">${tiles.map(t => tile(t, days)).join('')}</section>`;
@@ -338,18 +358,22 @@ function renderLive({ goals, data, pacing, payout }) {
     h += `<section class="teams">${list.map((x, i) => `<div class="team ${i ? '' : 'first'}"><div class="tl">${i ? '#' + (i + 1) : '👑 Leading'} · ${esc(TEAM_NAMES[x.t] || x.t)}</div><div class="ts">${x.avg.toFixed(1)}% <span class="of">avg score · ${x.social} / ${x.size * SOCIAL_GOAL} social</span></div></div>`).join('')}</section>`;
   }
 
-  h += `<section class="card grow" id="c-ind">${head('Individual Leaderboard', 'c-ind', 'Rep units are net of deacts · Green = on pace')}<div class="tw"><table>
-    <thead><tr><th>#</th><th class="l">Name</th><th>Score</th><th>Voice</th><th>BTS</th><th>HSI</th><th>New BAN</th><th class="hs">📱 Social</th>${QUAL.map(([k, l, u]) => `<th>${l}<br>${show(q[k], u)}</th>`).join('')}<th class="l">To get payable</th></tr></thead><tbody>`;
+  h += `<section class="card grow" id="c-ind">${head('Individual Leaderboard', 'c-ind', 'Net of deacts · Goals are 100% · Trending: green 125%+ · gold 100%+ · red under 100%')}<div class="tw"><table>
+    <thead><tr><th>#</th><th class="l">Name</th><th>MTD<br>Score</th><th>Voice</th><th>BTS</th><th>HSI</th><th>New BAN</th><th class="hs">📱 Social</th>${QUAL.map(([k, l, u]) => `<th>${l}<br>${show(q[k], u)}</th>`).join('')}<th class="l">Still needed for 100%</th></tr></thead><tbody>`;
   reps.forEach((r, i) => {
-    h += `<tr><td>${rbadge(i)}</td><td class="l name">${esc(r.name)}</td><td><span class="pill">${r.score.toFixed(1)}%</span></td>${['voice','bts','hsi','ban'].map(k => volCell(r, k)).join('')}${socialCell(r)}${QUAL.map(([k, , u]) => qualCell(r.val[k], r.goal[k], u)).join('')}${payCell(r)}</tr>`;
+    h += `<tr><td>${rbadge(i)}</td><td class="l name">${esc(r.name)}</td><td><span class="pill">${r.score.toFixed(1)}%</span></td>${['voice','bts','hsi','ban'].map(k => volCell(r, k)).join('')}${socialCell(r)}${QUAL.map(([k, , u]) => qualCell(r.val[k], r.goal[k], u)).join('')}${needCell(r)}</tr>`;
   });
-  const done = reps.filter(r => r.val.voice >= floors.voice && r.val.bts + r.val.hsi >= floors.bh && (r.punch === null || r.punch >= floors.punch)).length;
-  h += `<tr class="store"><td></td><td class="l">Store</td><td></td><td>${show(actual('voice'))}</td><td>${show(actual('bts'))} <span class="of">incl. HSI</span></td><td>${show(actual('hsi'))}</td><td>${show(actual('ban'))}</td>
-    <td>${show(data.store.social)} <span class="of">/ ${socialGoal}</span></td>${QUAL.map(([k, , u]) => qualCell(k === 'vaf' ? vaf : data.store[k], q[k], u)).join('')}<td class="l">${done} of ${reps.length} reps there</td></tr></tbody></table></div></section>`;
+  const done = reps.filter(atFloor).length;
+  const storeCell = (v, goal, hasStretch = true, tail = '') => {
+    const p = trendOf(v, goal, days);
+    return `<td>${show(v)}${tail}${trendLine(v, p, tierCls(p, hasStretch))}</td>`;
+  };
+  h += `<tr class="store"><td></td><td class="l">Store</td><td></td>${storeCell(actual('voice'), floor('voice'))}${storeCell(actual('bts'), floor('bts'), true, ' <span class="of">incl. HSI</span>')}${storeCell(actual('hsi'), floor('hsi'))}${storeCell(actual('ban'), floor('ban'))}
+    <td>${show(data.store.social)} <span class="of">/ ${socialGoal}</span>${trendLine(data.store.social, trendOf(data.store.social, socialGoal, days), tierCls(trendOf(data.store.social, socialGoal, days), false))}</td>${QUAL.map(([k, , u]) => qualCell(k === 'vaf' ? vaf : data.store[k], q[k], u)).join('')}<td class="l">${done} of ${reps.length} reps at 100%</td></tr></tbody></table></div></section>`;
   $('main').innerHTML = h;
 
   $('days').textContent = `Selling day ${days.gone} of ${days.total} · ${days.left} left`;
-  $('sub').innerHTML = `December goal: <b>payable in every category</b> · finish <b>1st or 2nd quintile</b>${payout.quintile ? ` · now: <b>quintile ${payout.quintile}</b>` : ''}`;
+  $('sub').innerHTML = `December: strive for <b>125%</b> · never fall below <b>100%</b> · finish <b>1st or 2nd quintile</b>${payout.quintile ? ` · now: <b>quintile ${payout.quintile}</b>` : ''}`;
 }
 
 /* ===== ARCHIVED MONTHS (June - November layout) ===== */
