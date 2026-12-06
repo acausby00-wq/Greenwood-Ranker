@@ -162,6 +162,7 @@ function num(v) {
 function pct(v) { const n = num(v); return n === null ? null : (!String(v).includes('%') && n > 0 && n <= 1 ? n * 100 : n); }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const r1 = v => Math.round(v * 10) / 10;
+const up = v => Math.ceil(v - 1e-9);   // goals always round UP, even when the decimal is under .5
 const money = (v, d = 0) => '$' + v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const show = (v, kind) => v === null || v === undefined ? '—' : kind === '$' ? money(v, Number.isInteger(v) ? 0 : 2) : kind === '%' ? r1(v) + '%' : String(r1(v)).replace('-', '−');
 const colorCls = p => p >= 100 ? 'cg' : p >= 80 ? 'cy' : 'cr';
@@ -307,8 +308,8 @@ function tile({ label, actual, goal, stretch = null, kind = '', note = '', extra
 function renderLive({ goals, data, pacing, payout }) {
   const { days, store: sg, quality: q, punchMin } = goals;
   const actual = k => pacing && pacing[k] ? pacing[k].actual : data.store[k];
-  const target = k => Math.round(pacing && pacing[k] ? pacing[k].target : sg[k].working);
-  const floor = k => Math.round(sg[k].official);   // 100% of the official goal
+  const target = k => up(pacing && pacing[k] ? pacing[k].target : sg[k].working);   // 125% working goal
+  const floor = k => up(sg[k].official);   // 100% of the official goal
   const socialGoal = SOCIAL_GOAL * data.reps.length;
   const perDay = k => pacing && pacing[k] ? pacing[k].perDay : null;
 
@@ -319,19 +320,22 @@ function renderLive({ goals, data, pacing, payout }) {
     units('BTS + HSI', 'bts'),
     units('HSI', 'hsi'),
     { label: 'VAF per Box', actual: vaf, goal: q.vaf, stretch: q.vaf * STRETCH, kind: 'rate$' },
-    { label: 'Accessory GP', actual: payout.acc, goal: Math.ceil(sg.acc.official), stretch: Math.round(sg.acc.working), kind: '$' },
+    { label: 'Accessory GP', actual: payout.acc, goal: Math.ceil(sg.acc.official), stretch: up(sg.acc.working), kind: '$' },
     units('New BAN', 'ban'),
     { label: '📱 Social Media', actual: data.store.social, goal: socialGoal, note: `${SOCIAL_GOAL} posts per rep`, extra: 'social' }
   ];
 
   const reps = data.reps.map(r => ({ ...r, score: score(r) })).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
 
-  // Unit cells show the 100% goal and trending %. Green = trending 125%+, gold = 100%+, red = under.
-  const floorOf = g => Math.ceil(g / STRETCH - 1e-9);    // the sheet lists rep goals at 125%
+  // Rep goals are the sheet's 125% working goals, always rounded up. Trend is the % of that goal.
+  // Green = on pace for the goal, gold = on pace for the 100% floor (80% of the goal), red = under the floor.
+  const goalOf = g => up(g);
+  const floorOf = g => up(g / STRETCH);                   // 100% of the official goal, only used for the floor check
+  const tierG = p => p >= 100 - 1e-6 ? 'cg' : p >= 100 / STRETCH - 1e-6 ? 'cy' : 'cr';
   const trendLine = (v, p, cls) => p === null || v < 0 ? '' : `<span class="trend ${cls}">${Math.floor(p + 1e-6)}% trend</span>`;
   const volCell = (r, k) => {
-    const v = r.val[k], p = trendOf(v, r.goal[k] / STRETCH, days), d = r.det[k], cls = p === null ? 'cm' : tierCls(p);
-    return `<td><span class="v ${cls}">${show(v)}</span> <span class="of">/ ${floorOf(r.goal[k])}</span>${trendLine(v, p, cls)}${d && d.official ? '<span class="det">CSBI official</span>' : d && d.deact ? `<span class="det">sold ${d.sold} · deacts ${show(d.deact)}</span>` : ''}</td>`;
+    const v = r.val[k], p = trendOf(v, goalOf(r.goal[k]), days), d = r.det[k], cls = p === null ? 'cm' : tierG(p);
+    return `<td><span class="v ${cls}">${show(v)}</span> <span class="of">/ ${goalOf(r.goal[k])}</span>${trendLine(v, p, cls)}${d && d.official ? '<span class="det">CSBI official</span>' : d && d.deact ? `<span class="det">sold ${d.sold} · deacts ${show(d.deact)}</span>` : ''}</td>`;
   };
   const socialCell = r => {
     const v = r.val.social; if (v === null) return '<td class="cm">—</td>';
@@ -340,13 +344,15 @@ function renderLive({ goals, data, pacing, payout }) {
   };
   const QUAL = [['csat','CSAT',''],['p360','P360','%'],['premium','Premium','%'],['vaf','VAF','$'],['apk','APK',''],['gph','GP / Hr','$']];
   const qualCell = (v, g, kind) => `<td class="${v === null ? 'cm' : v >= g ? 'cg' : 'cr'}">${show(v, kind)}</td>`;
-  // Units each rep still needs to reach 100%
+  // Units each rep still needs to reach their goal (125%)
   const CORE = [['voice','Voice'],['bts','BTS'],['hsi','HSI']];
   const atFloor = r => CORE.every(([k]) => r.val[k] >= floorOf(r.goal[k]));
+  const atGoal = r => CORE.every(([k]) => r.val[k] >= goalOf(r.goal[k]));
   const needCell = r => {
     const punch = r.punch !== null && r.punch < punchMin ? `<span class="det cr">Punch ${r1(r.punch)}% (need ${punchMin}%)</span>` : '';
-    if (!atFloor(r)) return `<td class="l pay">${CORE.map(([k, l]) => [floorOf(r.goal[k]) - r.val[k], l]).filter(([n]) => n > 0).map(([n, l]) => `${r1(n)} ${l}`).join(' · ')}${punch}</td>`;
-    return `<td class="l pay cg">${CORE.every(([k]) => r.val[k] >= r.goal[k]) ? '★ 125% on all three' : '✓ At 100% · push for 125%'}${punch}</td>`;
+    const left = CORE.map(([k, l]) => [goalOf(r.goal[k]) - r.val[k], l]).filter(([n]) => n > 0);
+    if (left.length) return `<td class="l pay">${left.map(([n, l]) => `${r1(n)} ${l}`).join(' · ')}${atFloor(r) ? '<span class="det cg">✓ 100% floor reached</span>' : ''}${punch}</td>`;
+    return `<td class="l pay cg">★ 125% on all three${punch}</td>`;
   };
 
   let h = `<section class="tiles">${tiles.map(t => tile(t, days)).join('')}</section>`;
@@ -358,18 +364,17 @@ function renderLive({ goals, data, pacing, payout }) {
     h += `<section class="teams">${list.map((x, i) => `<div class="team ${i ? '' : 'first'}"><div class="tl">${i ? '#' + (i + 1) : '👑 Leading'} · ${esc(TEAM_NAMES[x.t] || x.t)}</div><div class="ts">${x.avg.toFixed(1)}% <span class="of">avg score · ${x.social} / ${x.size * SOCIAL_GOAL} social</span></div></div>`).join('')}</section>`;
   }
 
-  h += `<section class="card grow" id="c-ind">${head('Individual Leaderboard', 'c-ind', 'Net of deacts · Goals are 100% · Trending: green 125%+ · gold 100%+ · red under 100%')}<div class="tw"><table>
-    <thead><tr><th>#</th><th class="l">Name</th><th>MTD<br>Score</th><th>Voice</th><th>BTS</th><th>HSI</th><th>New BAN</th><th class="hs">📱 Social</th>${QUAL.map(([k, l, u]) => `<th>${l}<br>${show(q[k], u)}</th>`).join('')}<th class="l">Still needed for 100%</th></tr></thead><tbody>`;
+  h += `<section class="card grow" id="c-ind">${head('Individual Leaderboard', 'c-ind', 'Net of deacts · Goals are 125% · Trending: green on pace for goal · gold on pace for 100% · red under 100%')}<div class="tw"><table>
+    <thead><tr><th>#</th><th class="l">Name</th><th>MTD<br>Score</th><th>Voice</th><th>BTS</th><th>HSI</th><th>New BAN</th><th class="hs">📱 Social</th>${QUAL.map(([k, l, u]) => `<th>${l}<br>${show(q[k], u)}</th>`).join('')}<th class="l">Still needed for 125%</th></tr></thead><tbody>`;
   reps.forEach((r, i) => {
     h += `<tr><td>${rbadge(i)}</td><td class="l name">${esc(r.name)}</td><td><span class="pill">${r.score.toFixed(1)}%</span></td>${['voice','bts','hsi','ban'].map(k => volCell(r, k)).join('')}${socialCell(r)}${QUAL.map(([k, , u]) => qualCell(r.val[k], r.goal[k], u)).join('')}${needCell(r)}</tr>`;
   });
-  const done = reps.filter(atFloor).length;
   const storeCell = (v, goal, hasStretch = true, tail = '') => {
     const p = trendOf(v, goal, days);
-    return `<td>${show(v)}${tail}${trendLine(v, p, tierCls(p, hasStretch))}</td>`;
+    return `<td>${show(v)}${tail}${trendLine(v, p, hasStretch ? tierG(p) : tierCls(p, false))}</td>`;
   };
-  h += `<tr class="store"><td></td><td class="l">Store</td><td></td>${storeCell(actual('voice'), floor('voice'))}${storeCell(actual('bts'), floor('bts'), true, ' <span class="of">incl. HSI</span>')}${storeCell(actual('hsi'), floor('hsi'))}${storeCell(actual('ban'), floor('ban'))}
-    <td>${show(data.store.social)} <span class="of">/ ${socialGoal}</span>${trendLine(data.store.social, trendOf(data.store.social, socialGoal, days), tierCls(trendOf(data.store.social, socialGoal, days), false))}</td>${QUAL.map(([k, , u]) => qualCell(k === 'vaf' ? vaf : data.store[k], q[k], u)).join('')}<td class="l">${done} of ${reps.length} reps at 100%</td></tr></tbody></table></div></section>`;
+  h += `<tr class="store"><td></td><td class="l">Store</td><td></td>${storeCell(actual('voice'), target('voice'))}${storeCell(actual('bts'), target('bts'), true, ' <span class="of">incl. HSI</span>')}${storeCell(actual('hsi'), target('hsi'))}${storeCell(actual('ban'), target('ban'))}
+    <td>${show(data.store.social)} <span class="of">/ ${socialGoal}</span>${trendLine(data.store.social, trendOf(data.store.social, socialGoal, days), tierCls(trendOf(data.store.social, socialGoal, days), false))}</td>${QUAL.map(([k, , u]) => qualCell(k === 'vaf' ? vaf : data.store[k], q[k], u)).join('')}<td class="l">${reps.filter(atGoal).length} of ${reps.length} reps at 125% · ${reps.filter(atFloor).length} at 100%+</td></tr></tbody></table></div></section>`;
   $('main').innerHTML = h;
 
   $('days').textContent = `Selling day ${days.gone} of ${days.total} · ${days.left} left`;
