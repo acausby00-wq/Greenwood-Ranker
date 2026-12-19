@@ -180,26 +180,32 @@ const rbadge = i => `<span class="rb ${['g','s','b'][i] || ''}">${i+1}</span>`;
 const head = (title, id, key = '') => `<div class="chead"><div class="lbl">${title}</div><div class="key">${key}</div><button class="fsb" onclick="fs('${id}')" title="Full screen">⛶</button></div>`;
 
 /* ===== SINCE-LAST-UPDATE TRACKING =====
-   The page remembers (in this browser) the numbers it saw before the latest change, and shows what moved since.
-   Arrows stay up until the next update. Green = better, red = worse. */
-const SNAP_KEY = 'ec_snap_dec_v1';
-let snap = null, NOW = {};
-try { snap = JSON.parse(localStorage.getItem(SNAP_KEY)) || null; } catch (e) {}
+   The page remembers (in this browser) each number and the value it had before it last changed.
+   Every number keeps its own arrow until that number changes again, so updating Voice today doesn't
+   wipe the arrows from the CSAT you updated this morning. Green = better, red = worse.
+   (v2: per-number tracking; bump the key whenever the scoring formula changes so old scores don't show as moves.) */
+const SNAP_KEY = 'ec_snap_dec_v2';
+let snap = { v: {}, p: {}, t: {}, at: null }, NOW = {};
+try { const s = JSON.parse(localStorage.getItem(SNAP_KEY)); if (s && s.v) snap = { v: s.v, p: s.p || {}, t: s.t || {}, at: s.at || null }; } catch (e) {}
 const r2 = v => Math.round(v * 100) / 100;
 function trackChanges(now) {
-  const same = (a, b) => Object.keys({ ...a, ...b }).every(k => a[k] === b[k]);
-  if (!snap || !snap.cur) snap = { cur: now, base: null, at: null };                       // first visit: nothing to compare yet
-  else if (!same(snap.cur, now)) snap = { cur: now, base: snap.cur, at: Date.now() };    // numbers changed: the old set becomes the baseline
+  const seen = Object.keys(snap.v).length > 0;        // first visit on this screen: record a baseline, show no arrows
+  const ts = Date.now();
+  Object.keys(now).forEach(k => {
+    if (seen && snap.v[k] !== undefined && snap.v[k] !== now[k]) { snap.p[k] = snap.v[k]; snap.t[k] = ts; snap.at = ts; }   // this number moved
+    snap.v[k] = now[k];
+  });
   try { localStorage.setItem(SNAP_KEY, JSON.stringify(snap)); } catch (e) {}
 }
-const dOf = k => NOW[k] !== undefined && snap && snap.base && snap.base[k] !== undefined ? r2(NOW[k] - snap.base[k]) : 0;
+// How far this number moved the last time it changed (0 = hasn't moved since this screen started watching)
+const dOf = k => snap.p[k] !== undefined && snap.v[k] !== undefined ? r2(snap.v[k] - snap.p[k]) : 0;
 // Arrow points the way things got better or worse. lowerBetter is for ranks and quintiles (1 is best).
 function dlt(k, kind = '', lowerBetter = false, blk = false) {
   const d = dOf(k); if (!d) return '';
   const mag = Math.abs(d), good = lowerBetter ? d < 0 : d > 0;
   const txt = kind === '$' ? money(mag, mag % 1 ? 2 : 0) : kind === '%' ? r1(mag) + '%' : String(r1(mag));
   if (/^[$]?0(\.0+)?%?$/.test(txt)) return '';   // too small to show at this precision
-  return `<span class="dlt ${good ? 'up' : 'dn'}${blk ? ' blk' : ''}" title="Change since the last update">${good ? '▲' : '▼'}${txt}</span>`;
+  return `<span class="dlt ${good ? 'up' : 'dn'}${blk ? ' blk' : ''}" title="Last change: ${snap.t[k] ? when(snap.t[k]) : ''}">${good ? '▲' : '▼'}${txt}</span>`;
 }
 const when = ts => {
   const d = new Date(ts), t = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -468,7 +474,7 @@ function renderLive({ goals, data, pacing, payout, lb, missing }) {
 
   $('days').textContent = `Selling day ${days.gone} of ${days.total} · ${days.left} left`;
   $('sub').innerHTML = `December: strive for <b>125%</b> · never fall below <b>100%</b> · finish <b>1st or 2nd quintile</b>${storeLb.q ? ` · now: <b>quintile ${storeLb.q}</b>` : ''}`;
-  $('chg').textContent = snap && snap.base && snap.at ? `▲▼ changes since the update seen ${when(snap.at)}` : 'Change arrows start after the next update';
+  $('chg').textContent = snap.at ? `▲▼ each number's last change · latest update seen ${when(snap.at)}` : 'Change arrows start after the next update';
 }
 
 /* ===== ARCHIVED MONTHS (June - November layout) ===== */
