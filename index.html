@@ -44,7 +44,12 @@ body.holiday .title{font-size:2.9rem}
 
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.7rem}
 .tile{background:var(--card);border:1px solid var(--soft);border-radius:1rem;padding:.7rem 1rem;box-shadow:0 .25rem .9rem var(--shadow)}
-.tile.social{border:2px solid var(--accent)}
+.tile.social,.tile.cs{border:2px solid var(--accent)}
+/* change arrows: movement since the last update (green = better, red = worse) */
+.dlt{font-size:.8rem;font-weight:700;white-space:nowrap;margin-left:.3rem;vertical-align:middle}
+.dlt.up{color:var(--good)}.dlt.dn{color:var(--bad)}
+.dlt.blk{display:block;margin-left:0;font-size:.74rem;line-height:1.1}
+.chg{font-size:.8rem;color:var(--muted);font-weight:500}
 .tl{font-family:var(--fd);font-size:.74rem;letter-spacing:.14em;color:var(--accent2);text-transform:uppercase;white-space:nowrap}
 .tv{font-size:2.5rem;font-weight:700;line-height:1.15;white-space:nowrap}
 .tv small{font-size:1rem;font-weight:400;color:var(--muted)}
@@ -105,6 +110,7 @@ body.holiday .snow{display:block}
     <div class="hero-right">
       <div class="row"><select id="month-selector" class="month-selector" onchange="fetchData()"></select><button class="btn" id="theme-toggle" onclick="toggleTheme()">🌙 Dark</button></div>
       <div class="days" id="days"></div>
+      <div class="chg" id="chg"></div>
       <div class="tag-sync" id="period-tag"><span class="dot"></span><span id="sync-label">Loading Data...</span></div>
     </div>
   </header>
@@ -126,7 +132,7 @@ const DEC_TEAMS = {};
 
 const MONTHS = [
   { label: "December 2026 (Live)", live: true,
-    tabs: { actuals: 4004, goals: 1015228175, pacing: 4001, updates: 4002, payout: 4007 } },
+    tabs: { actuals: 4004, goals: 1015228175, pacing: 4001, updates: 4002, payout: 4007, leaderboard: 4008 } },
   { label: "November 2026 (Final)", dataUrl: csv(1104), goalsUrl: csv(1608195320), exclude: ["Visa App Rate", "APK"] },  // never entered for Nov
   { label: "October 2026 (Final)",  dataUrl: csv(1979567923), goalsUrl: csv(1502188895), exclude: ["Visa App Rate"] },
   { label: "August 2026 (Final)",   dataUrl: csv(2037911790) },
@@ -168,6 +174,34 @@ const show = (v, kind) => v === null || v === undefined ? '—' : kind === '$' ?
 const colorCls = p => p >= 100 ? 'cg' : p >= 80 ? 'cy' : 'cr';
 const rbadge = i => `<span class="rb ${['g','s','b'][i] || ''}">${i+1}</span>`;
 const head = (title, id, key = '') => `<div class="chead"><div class="lbl">${title}</div><div class="key">${key}</div><button class="fsb" onclick="fs('${id}')" title="Full screen">⛶</button></div>`;
+
+/* ===== SINCE-LAST-UPDATE TRACKING =====
+   The page remembers (in this browser) the numbers it saw before the latest change, and shows what moved since.
+   Arrows stay up until the next update. Green = better, red = worse. */
+const SNAP_KEY = 'ec_snap_dec_v1';
+let snap = null, NOW = {};
+try { snap = JSON.parse(localStorage.getItem(SNAP_KEY)) || null; } catch (e) {}
+const r2 = v => Math.round(v * 100) / 100;
+function trackChanges(now) {
+  const same = (a, b) => Object.keys({ ...a, ...b }).every(k => a[k] === b[k]);
+  if (!snap || !snap.cur) snap = { cur: now, base: null, at: null };                       // first visit: nothing to compare yet
+  else if (!same(snap.cur, now)) snap = { cur: now, base: snap.cur, at: Date.now() };    // numbers changed: the old set becomes the baseline
+  try { localStorage.setItem(SNAP_KEY, JSON.stringify(snap)); } catch (e) {}
+}
+const dOf = k => NOW[k] !== undefined && snap && snap.base && snap.base[k] !== undefined ? r2(NOW[k] - snap.base[k]) : 0;
+// Arrow points the way things got better or worse. lowerBetter is for ranks and quintiles (1 is best).
+function dlt(k, kind = '', lowerBetter = false, blk = false) {
+  const d = dOf(k); if (!d) return '';
+  const mag = Math.abs(d), good = lowerBetter ? d < 0 : d > 0;
+  const txt = kind === '$' ? money(mag, mag % 1 ? 2 : 0) : kind === '%' ? r1(mag) + '%' : String(r1(mag));
+  if (/^[$]?0(\.0+)?%?$/.test(txt)) return '';   // too small to show at this precision
+  return `<span class="dlt ${good ? 'up' : 'dn'}${blk ? ' blk' : ''}" title="Change since the last update">${good ? '▲' : '▼'}${txt}</span>`;
+}
+const when = ts => {
+  const d = new Date(ts), t = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  return d.toDateString() === new Date().toDateString() ? t : d.toLocaleDateString('en-US', { weekday: 'short' }) + ' ' + t;
+};
+
 async function getCSV(url) {
   const res = await fetch(url, { cache: 'no-store' });
   if (!res.ok || (res.headers.get('content-type') || '').includes('text/html')) throw new Error('Sheet tab is restricted or missing.');
@@ -249,9 +283,20 @@ function readPayout(rows) {
   return { vaf: num(b('VAF per box ($)')), acc: num(b('Net Accessory GP ($)')), quintile: num(b('CSNation quintile (1 to 5)')) };
 }
 
+// CS Nation leaderboard: rank, "out of" and quintile (1-5) for the store and each rep. Blank until typed in the sheet.
+function readLeaderboard(rows) {
+  const one = r => {
+    const rank = num((r || [])[1]), outOf = num((r || [])[2]), q = num((r || [])[3]);
+    return { rank: rank > 0 ? Math.round(rank) : null, outOf: outOf > 0 ? Math.round(outOf) : null, q: q >= 1 && q <= 5 ? Math.round(q) : null };
+  };
+  const isStore = n => /^greenwood/i.test(n || ''), reps = {};
+  rows.forEach(r => { if (r[0] && r[0] !== 'Store / Rep' && !isStore(r[0])) reps[r[0]] = one(r); });
+  return { store: one(rows.find(r => isStore(r[0]))), reps };
+}
+
 async function loadLive(src) {
   const t = src.tabs;
-  const [g, a, p, u, pay] = await Promise.allSettled([t.goals, t.actuals, t.pacing, t.updates, t.payout].map(id => getCSV(csv(id))));
+  const [g, a, p, u, pay, lbRes] = await Promise.allSettled([t.goals, t.actuals, t.pacing, t.updates, t.payout, t.leaderboard].map(id => getCSV(csv(id))));
   if (g.status !== 'fulfilled') throw g.reason;
   if (a.status !== 'fulfilled') throw a.reason;
   const goals = readGoals(g.value), data = readActuals(a.value, goals), missing = [];
@@ -259,9 +304,10 @@ async function loadLive(src) {
   const pacing = attempt(p, readPacing, 'Pacing Tracker', null);
   const social = attempt(u, readSocial, 'Social Media counts', null);
   const payout = attempt(pay, readPayout, 'Payout Tracker', { vaf: null, acc: null, quintile: null });
+  const lb = attempt(lbRes, readLeaderboard, 'CS Nation leaderboard', { store: { rank: null, outOf: null, q: null }, reps: {} });
   data.reps.forEach(r => r.val.social = social ? (social[r.name] ?? 0) : null);
   data.store.social = social ? data.reps.reduce((n, r) => n + r.val.social, 0) : null;
-  return { goals, data, pacing, payout, missing };
+  return { goals, data, pacing, payout, lb, missing };
 }
 
 function score(rep) {
@@ -278,7 +324,7 @@ const trendOf = (actual, goal, days) => actual === null || actual === undefined 
 const tierCls = (p, hasStretch = true) => p >= (hasStretch ? STRETCH * 100 : 100) - 1e-6 ? 'cg' : hasStretch && p >= 100 - 1e-6 ? 'cy' : 'cr';
 
 // Store cards: big number = trending % to goal. The line on the bar is the 100% mark; a full bar is 125%.
-function tile({ label, actual, goal, stretch = null, kind = '', note = '', extra = '', perDay = null }, days) {
+function tile({ label, actual, goal, stretch = null, kind = '', note = '', extra = '', perDay = null, key = '' }, days) {
   const rate = kind === 'rate$', isMoney = rate || kind === '$';
   const f = v => show(v, isMoney ? '$' : '');
   const has = actual !== null && actual !== undefined;
@@ -300,12 +346,25 @@ function tile({ label, actual, goal, stretch = null, kind = '', note = '', extra
   }
   return `<div class="tile ${extra}"><div class="tl">${label}</div>
     <div class="tv"><span class="${tone}">${p === null ? '—' : show(Math.floor(p + 1e-6)) + '%'}</span> <small>${rate ? 'to goal' : 'trending'}</small></div>
-    <div class="tn">${has ? `${f(kind === '$' ? Math.round(actual) : actual)} of ${f(goal)}` : `Goal ${f(goal)}`}</div>
+    <div class="tn">${has ? `${f(kind === '$' ? Math.round(actual) : actual)} of ${f(goal)}${key ? dlt(key, isMoney ? '$' : '') : ''}` : `Goal ${f(goal)}`}</div>
     <div class="bar"><i class="${tone}" style="width:${width}%"></i><b style="left:${100 / STRETCH}%" title="100% mark"></b></div>
     <div class="st">${first}</div><div class="tn">${second || '&nbsp;'}</div></div>`;
 }
 
-function renderLive({ goals, data, pacing, payout }) {
+// CS Nation leaderboard tile: store rank and quintile. Goal is to finish in the 1st or 2nd quintile.
+const QGOAL = 2;
+const qTone = q => q === null || q === undefined ? 'cm' : q <= QGOAL ? 'cg' : q === QGOAL + 1 ? 'cy' : 'cr';
+function csTile(s) {
+  const tone = qTone(s.q), need = s.q ? s.q - QGOAL : 0;
+  const st = s.q === null ? 'Not entered yet' : need <= 0 ? '<span class="cg">✓ In the goal range</span>' : `${need} quintile${need > 1 ? 's' : ''} from 2nd`;
+  return `<div class="tile cs"><div class="tl">🏆 CS Nation</div>
+    <div class="tv"><span class="${tone}">${s.rank ? '#' + s.rank : '—'}</span> <small>${s.outOf ? 'of ' + s.outOf : 'store rank'}</small>${s.rank ? dlt('s.lb.rank', '', true) : ''}</div>
+    <div class="tn">${s.q ? 'Quintile ' + s.q : 'Quintile —'}${s.q ? dlt('s.lb.q', '', true) : ''}</div>
+    <div class="bar"><i class="${tone}" style="width:${s.q ? (6 - s.q) * 20 : 0}%"></i><b style="left:${(6 - QGOAL) * 20}%" title="2nd quintile line"></b></div>
+    <div class="st">${st}</div><div class="tn">Goal: 1st or 2nd quintile</div></div>`;
+}
+
+function renderLive({ goals, data, pacing, payout, lb, missing }) {
   const { days, store: sg, quality: q, punchMin } = goals;
   const actual = k => pacing && pacing[k] ? pacing[k].actual : data.store[k];
   const target = k => up(pacing && pacing[k] ? pacing[k].target : sg[k].working);   // 125% working goal
@@ -314,18 +373,39 @@ function renderLive({ goals, data, pacing, payout }) {
   const perDay = k => pacing && pacing[k] ? pacing[k].perDay : null;
 
   const vaf = payout.vaf ?? data.store.vaf;
-  const units = (label, k) => ({ label, actual: actual(k), goal: floor(k), stretch: target(k), perDay: perDay(k) });
+  const units = (label, k) => ({ label, actual: actual(k), goal: floor(k), stretch: target(k), perDay: perDay(k), key: 's.' + k });
   const tiles = [
     units('Postpaid Voice', 'voice'),
     units('BTS + HSI', 'bts'),
     units('HSI', 'hsi'),
-    { label: 'VAF per Box', actual: vaf, goal: q.vaf, stretch: q.vaf * STRETCH, kind: 'rate$' },
-    { label: 'Accessory GP', actual: payout.acc, goal: Math.ceil(sg.acc.official), stretch: up(sg.acc.working), kind: '$' },
+    { label: 'VAF per Box', actual: vaf, goal: q.vaf, stretch: q.vaf * STRETCH, kind: 'rate$', key: 's.vaf' },
+    { label: 'Accessory GP', actual: payout.acc, goal: Math.ceil(sg.acc.official), stretch: up(sg.acc.working), kind: '$', key: 's.acc' },
     units('New BAN', 'ban'),
-    { label: '📱 Social Media', actual: data.store.social, goal: socialGoal, note: `${SOCIAL_GOAL} posts per rep`, extra: 'social' }
+    { label: '📱 Social Media', actual: data.store.social, goal: socialGoal, note: `${SOCIAL_GOAL} posts per rep`, extra: 'social', key: 's.social' }
   ];
 
   const reps = data.reps.map(r => ({ ...r, score: score(r) })).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+
+  // CS Nation rank and quintile. The store quintile falls back to the Payout Tracker cell if the leaderboard tab has none.
+  const noLb = { rank: null, outOf: null, q: null };
+  const storeLb = { ...lb.store, q: lb.store.q ?? payout.quintile ?? null };
+  const repLb = r => lb.reps[r.name] || noLb;
+
+  // Snapshot of everything on screen, to show what moved since the last update. Skipped when a tab failed to load,
+  // so a half-loaded refresh never counts as a change.
+  const QKEYS = ['csat', 'p360', 'premium', 'vaf', 'apk', 'gph'];
+  NOW = {};
+  const put = (k, v) => { if (v !== null && v !== undefined && !isNaN(v)) NOW[k] = r2(v); };
+  ['voice', 'bts', 'hsi', 'ban'].forEach(k => put('s.' + k, actual(k)));
+  put('s.social', data.store.social); put('s.vaf', vaf); put('s.acc', payout.acc);
+  QKEYS.forEach(k => put('s.q.' + k, k === 'vaf' ? vaf : data.store[k]));
+  put('s.lb.rank', storeLb.rank); put('s.lb.q', storeLb.q);
+  reps.forEach(r => {
+    ['voice', 'bts', 'hsi', 'ban', 'social', ...QKEYS].forEach(k => put(`r.${r.name}.${k}`, r.val[k]));
+    put(`r.${r.name}.score`, r.score); put(`r.${r.name}.lb.rank`, repLb(r).rank); put(`r.${r.name}.lb.q`, repLb(r).q);
+  });
+  if (!(missing && missing.length)) trackChanges(NOW);
+  tiles.push({ cs: storeLb });
 
   // Rep goals are the sheet's 125% working goals, always rounded up. Trend is the % of that goal.
   // Green = on pace for the goal, gold = on pace for the 100% floor (80% of the goal), red = under the floor.
@@ -335,15 +415,20 @@ function renderLive({ goals, data, pacing, payout }) {
   const trendLine = (v, p, cls) => p === null || v < 0 ? '' : `<span class="trend ${cls}">${Math.floor(p + 1e-6)}% trend</span>`;
   const volCell = (r, k) => {
     const v = r.val[k], p = trendOf(v, goalOf(r.goal[k]), days), d = r.det[k], cls = p === null ? 'cm' : tierG(p);
-    return `<td><span class="v ${cls}">${show(v)}</span> <span class="of">/ ${goalOf(r.goal[k])}</span>${trendLine(v, p, cls)}${d && d.official ? '<span class="det">CSBI official</span>' : d && d.deact ? `<span class="det">sold ${d.sold} · deacts ${show(d.deact)}</span>` : ''}</td>`;
+    return `<td><span class="v ${cls}">${show(v)}</span> <span class="of">/ ${goalOf(r.goal[k])}</span>${dlt(`r.${r.name}.${k}`)}${trendLine(v, p, cls)}${d && d.official ? '<span class="det">CSBI official</span>' : d && d.deact ? `<span class="det">sold ${d.sold} · deacts ${show(d.deact)}</span>` : ''}</td>`;
   };
   const socialCell = r => {
     const v = r.val.social; if (v === null) return '<td class="cm">—</td>';
     const p = trendOf(v, SOCIAL_GOAL, days), cls = v >= SOCIAL_GOAL ? 'cg' : p === null ? 'cm' : tierCls(p, false);
-    return `<td><span class="v ${cls}">${v}</span> <span class="of">/ ${SOCIAL_GOAL}</span>${v >= SOCIAL_GOAL ? ' ✓' : trendLine(v, p, cls)}</td>`;
+    return `<td><span class="v ${cls}">${v}</span> <span class="of">/ ${SOCIAL_GOAL}</span>${dlt(`r.${r.name}.social`)}${v >= SOCIAL_GOAL ? ' ✓' : trendLine(v, p, cls)}</td>`;
   };
   const QUAL = [['csat','CSAT',''],['p360','P360','%'],['premium','Premium','%'],['vaf','VAF','$'],['apk','APK',''],['gph','GP / Hr','$']];
-  const qualCell = (v, g, kind) => `<td class="${v === null ? 'cm' : v >= g ? 'cg' : 'cr'}">${show(v, kind)}</td>`;
+  const qualCell = (v, g, kind, key) => `<td class="${v === null ? 'cm' : v >= g ? 'cg' : 'cr'}">${show(v, kind)}${v === null ? '' : dlt(key, kind)}</td>`;
+  // CS Nation rank and quintile for one rep (or the store row): "#12" with the quintile underneath
+  const lbCell = (x, key) => {
+    if (x.rank === null && x.q === null) return '<td class="cm">—</td>';
+    return `<td><span class="v ${qTone(x.q)}">${x.rank ? '#' + x.rank : '—'}</span>${x.rank ? dlt(key + '.rank', '', true) : ''}<span class="det">${x.q ? 'Quintile ' + x.q + dlt(key + '.q', '', true) : ''}${x.outOf ? (x.q ? ' · ' : '') + 'of ' + x.outOf : ''}</span></td>`;
+  };
   // Units each rep still needs to reach their goal (125%)
   const CORE = [['voice','Voice'],['bts','BTS'],['hsi','HSI']];
   const atFloor = r => CORE.every(([k]) => r.val[k] >= floorOf(r.goal[k]));
@@ -355,7 +440,7 @@ function renderLive({ goals, data, pacing, payout }) {
     return `<td class="l pay cg">★ 125% on all three${punch}</td>`;
   };
 
-  let h = `<section class="tiles">${tiles.map(t => tile(t, days)).join('')}</section>`;
+  let h = `<section class="tiles">${tiles.map(t => t.cs ? csTile(t.cs) : tile(t, days)).join('')}</section>`;
 
   if (reps.length && reps.every(r => DEC_TEAMS[r.name])) {
     const teams = {};
@@ -365,20 +450,21 @@ function renderLive({ goals, data, pacing, payout }) {
   }
 
   h += `<section class="card grow" id="c-ind">${head('Individual Leaderboard', 'c-ind', 'Net of deacts · Goals are 125% · Trending: green on pace for goal · gold on pace for 100% · red under 100%')}<div class="tw"><table>
-    <thead><tr><th>#</th><th class="l">Name</th><th>MTD<br>Score</th><th>Voice</th><th>BTS</th><th>HSI</th><th>New BAN</th><th class="hs">📱 Social</th>${QUAL.map(([k, l, u]) => `<th>${l}<br>${show(q[k], u)}</th>`).join('')}<th class="l">Still needed for 125%</th></tr></thead><tbody>`;
+    <thead><tr><th>#</th><th class="l">Name</th><th>MTD<br>Score</th><th class="hs">🏆 CS Nation<br>Rank · Quintile</th><th>Voice</th><th>BTS</th><th>HSI</th><th>New BAN</th><th class="hs">📱 Social</th>${QUAL.map(([k, l, u]) => `<th>${l}<br>${show(q[k], u)}</th>`).join('')}<th class="l">Still needed for 125%</th></tr></thead><tbody>`;
   reps.forEach((r, i) => {
-    h += `<tr><td>${rbadge(i)}</td><td class="l name">${esc(r.name)}</td><td><span class="pill">${r.score.toFixed(1)}%</span></td>${['voice','bts','hsi','ban'].map(k => volCell(r, k)).join('')}${socialCell(r)}${QUAL.map(([k, , u]) => qualCell(r.val[k], r.goal[k], u)).join('')}${needCell(r)}</tr>`;
+    h += `<tr><td>${rbadge(i)}</td><td class="l name">${esc(r.name)}</td><td><span class="pill">${r.score.toFixed(1)}%</span>${dlt(`r.${r.name}.score`, '%', false, true)}</td>${lbCell(repLb(r), `r.${r.name}.lb`)}${['voice','bts','hsi','ban'].map(k => volCell(r, k)).join('')}${socialCell(r)}${QUAL.map(([k, , u]) => qualCell(r.val[k], r.goal[k], u, `r.${r.name}.${k}`)).join('')}${needCell(r)}</tr>`;
   });
-  const storeCell = (v, goal, hasStretch = true, tail = '') => {
+  const storeCell = (v, goal, hasStretch = true, tail = '', key = '') => {
     const p = trendOf(v, goal, days);
-    return `<td>${show(v)}${tail}${trendLine(v, p, hasStretch ? tierG(p) : tierCls(p, false))}</td>`;
+    return `<td>${show(v)}${tail}${key ? dlt(key) : ''}${trendLine(v, p, hasStretch ? tierG(p) : tierCls(p, false))}</td>`;
   };
-  h += `<tr class="store"><td></td><td class="l">Store</td><td></td>${storeCell(actual('voice'), target('voice'))}${storeCell(actual('bts'), target('bts'), true, ' <span class="of">incl. HSI</span>')}${storeCell(actual('hsi'), target('hsi'))}${storeCell(actual('ban'), target('ban'))}
-    <td>${show(data.store.social)} <span class="of">/ ${socialGoal}</span>${trendLine(data.store.social, trendOf(data.store.social, socialGoal, days), tierCls(trendOf(data.store.social, socialGoal, days), false))}</td>${QUAL.map(([k, , u]) => qualCell(k === 'vaf' ? vaf : data.store[k], q[k], u)).join('')}<td class="l">${reps.filter(atGoal).length} of ${reps.length} reps at 125% · ${reps.filter(atFloor).length} at 100%+</td></tr></tbody></table></div></section>`;
+  h += `<tr class="store"><td></td><td class="l">Store</td><td></td>${lbCell(storeLb, 's.lb')}${storeCell(actual('voice'), target('voice'), true, '', 's.voice')}${storeCell(actual('bts'), target('bts'), true, ' <span class="of">incl. HSI</span>', 's.bts')}${storeCell(actual('hsi'), target('hsi'), true, '', 's.hsi')}${storeCell(actual('ban'), target('ban'), true, '', 's.ban')}
+    <td>${show(data.store.social)} <span class="of">/ ${socialGoal}</span>${dlt('s.social')}${trendLine(data.store.social, trendOf(data.store.social, socialGoal, days), tierCls(trendOf(data.store.social, socialGoal, days), false))}</td>${QUAL.map(([k, , u]) => qualCell(k === 'vaf' ? vaf : data.store[k], q[k], u, 's.q.' + k)).join('')}<td class="l">${reps.filter(atGoal).length} of ${reps.length} reps at 125% · ${reps.filter(atFloor).length} at 100%+</td></tr></tbody></table></div></section>`;
   $('main').innerHTML = h;
 
   $('days').textContent = `Selling day ${days.gone} of ${days.total} · ${days.left} left`;
-  $('sub').innerHTML = `December: strive for <b>125%</b> · never fall below <b>100%</b> · finish <b>1st or 2nd quintile</b>${payout.quintile ? ` · now: <b>quintile ${payout.quintile}</b>` : ''}`;
+  $('sub').innerHTML = `December: strive for <b>125%</b> · never fall below <b>100%</b> · finish <b>1st or 2nd quintile</b>${storeLb.q ? ` · now: <b>quintile ${storeLb.q}</b>` : ''}`;
+  $('chg').textContent = snap && snap.base && snap.at ? `▲▼ changes since the update seen ${when(snap.at)}` : 'Change arrows start after the next update';
 }
 
 /* ===== ARCHIVED MONTHS (June - November layout) ===== */
@@ -453,7 +539,7 @@ function renderArchive({ metrics, reps, storeRow, total }) {
   h += `<section class="card" id="c-ind">${head('Individual Leaderboard', 'c-ind')}<div class="tw"><table><thead><tr><th>#</th><th class="l">Name</th><th>Composite</th>${metrics.map(m => `<th>${m.key}</th>`).join('')}<th class="l">Focus Area</th><th>Gap</th></tr></thead><tbody>${reps.map((r, i) =>
     `<tr><td>${rbadge(i)}</td><td class="l name">${esc(r.name)}</td><td><span class="pill">${r.composite.toFixed(1)}%</span></td>${metrics.map(m => `<td><span class="v ${colorCls(r.data[m.key] / m.goal * 100)}">${unit(r.data[m.key], m.unit)}</span><span class="det">/ ${unit(m.goal, m.unit)}</span></td>`).join('')}<td class="l cr">${r.focus}</td><td class="cr">${r.gap > 0 ? '−' + r.gap.toFixed(1) : 'On track'}</td></tr>`).join('')}</tbody></table></div></section>`;
   $('main').innerHTML = h;
-  $('days').textContent = '';
+  $('days').textContent = ''; $('chg').textContent = '';
   $('sub').innerHTML = 'Final results';
 }
 
