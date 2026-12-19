@@ -143,6 +143,7 @@ const TEAM_NAMES = { "Team Dom": "The Vipers (Team Dom)", "Team Clove": "The Pha
 
 // Score weights (normalized). 0 = shown on the board but not scored.
 const WEIGHTS = { voice:17.5, bts:17.5, hsi:12.5, ban:0, social:0, csat:10, p360:12.5, premium:12.5, vaf:12.5, apk:5, gph:0 };
+const SCORE_CAP = STRETCH * 100;   // no category earns more than 125% credit, so one big number can't outweigh the rest
 
 /* ===== HELPERS ===== */
 const $ = id => document.getElementById(id);
@@ -314,7 +315,7 @@ function score(rep) {
   let sum = 0, w = 0;
   Object.entries(WEIGHTS).forEach(([k, wt]) => {
     const v = rep.val[k], g = ['voice','bts','hsi','ban'].includes(k) ? rep.goal[k] / STRETCH : rep.goal[k];
-    if (wt && v !== null && g > 0) { sum += (v / g) * 100 * wt; w += wt; }  // blank metrics are skipped, not zeroed
+    if (wt && v !== null && g > 0) { sum += Math.min(SCORE_CAP, (v / g) * 100) * wt; w += wt; }  // blank metrics are skipped, not zeroed
   });
   return w ? sum / w : 0;
 }
@@ -449,7 +450,7 @@ function renderLive({ goals, data, pacing, payout, lb, missing }) {
     h += `<section class="teams">${list.map((x, i) => `<div class="team ${i ? '' : 'first'}"><div class="tl">${i ? '#' + (i + 1) : '👑 Leading'} · ${esc(TEAM_NAMES[x.t] || x.t)}</div><div class="ts">${x.avg.toFixed(1)}% <span class="of">avg score · ${x.social} / ${x.size * SOCIAL_GOAL} social</span></div></div>`).join('')}</section>`;
   }
 
-  h += `<section class="card grow" id="c-ind">${head('Individual Leaderboard', 'c-ind', 'Net of deacts · Goals are 125% · Trending: green on pace for goal · gold on pace for 100% · red under 100%')}<div class="tw"><table>
+  h += `<section class="card grow" id="c-ind">${head('Individual Leaderboard', 'c-ind', 'Net of deacts · Goals are 125% · Score counts each category up to 125% · Trending: green on pace for goal · gold on pace for 100% · red under 100%')}<div class="tw"><table>
     <thead><tr><th>#</th><th class="l">Name</th><th>MTD<br>Score</th><th class="hs">🏆 CS Nation<br>Rank · Quintile</th><th>Voice</th><th>BTS</th><th>HSI</th><th>New BAN</th><th class="hs">📱 Social</th>${QUAL.map(([k, l, u]) => `<th>${l}<br>${show(q[k], u)}</th>`).join('')}<th class="l">Still needed for 125%</th></tr></thead><tbody>`;
   reps.forEach((r, i) => {
     h += `<tr><td>${rbadge(i)}</td><td class="l name">${esc(r.name)}</td><td><span class="pill">${r.score.toFixed(1)}%</span>${dlt(`r.${r.name}.score`, '%', false, true)}</td>${lbCell(repLb(r), `r.${r.name}.lb`)}${['voice','bts','hsi','ban'].map(k => volCell(r, k)).join('')}${socialCell(r)}${QUAL.map(([k, , u]) => qualCell(r.val[k], r.goal[k], u, `r.${r.name}.${k}`)).join('')}${needCell(r)}</tr>`;
