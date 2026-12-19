@@ -170,7 +170,10 @@ function pct(v) { const n = num(v); return n === null ? null : (!String(v).inclu
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const r1 = v => Math.round(v * 10) / 10;
 const up = v => Math.ceil(v - 1e-9);   // goals always round UP, even when the decimal is under .5
-const money = (v, d = 0) => '$' + v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const money = (v, d = 0) => {   // negatives read as -$0.33, not $-0.33
+  const a = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  return (v < 0 && /[1-9]/.test(a) ? '−' : '') + '$' + a;
+};
 const show = (v, kind) => v === null || v === undefined ? '—' : kind === '$' ? money(v, Number.isInteger(v) ? 0 : 2) : kind === '%' ? r1(v) + '%' : String(r1(v)).replace('-', '−');
 const colorCls = p => p >= 100 ? 'cg' : p >= 80 ? 'cy' : 'cr';
 const rbadge = i => `<span class="rb ${['g','s','b'][i] || ''}">${i+1}</span>`;
