@@ -287,7 +287,7 @@ function readPayout(rows) {
 function readLeaderboard(rows) {
   const one = r => {
     const rank = num((r || [])[1]), outOf = num((r || [])[2]), q = num((r || [])[3]);
-    return { rank: rank > 0 ? Math.round(rank) : null, outOf: outOf > 0 ? Math.round(outOf) : null, q: q >= 1 && q <= 5 ? Math.round(q) : null, nh: /new/i.test((r || [])[4] || '') };
+    return { rank: rank > 0 ? Math.round(rank) : null, outOf: outOf > 0 ? Math.round(outOf) : null, q: q >= 1 && q <= 5 ? Math.round(q) : null, nh: /^(nh|new)/i.test(((r || [])[4] || '').trim()) };
   };
   const isStore = n => /^greenwood/i.test(n || ''), reps = {};
   rows.forEach(r => { if (r[0] && r[0] !== 'Store / Rep' && !isStore(r[0])) reps[r[0]] = one(r); });
@@ -427,7 +427,7 @@ function renderLive({ goals, data, pacing, payout, lb, missing }) {
   // CS Nation rank and quintile for one rep (or the store row): "#12" with the quintile underneath
   const lbCell = (x, key) => {
     if (x.rank === null && x.q === null) return '<td class="cm">—</td>';
-    return `<td><span class="v ${qTone(x.q)}">${x.rank ? '#' + x.rank.toLocaleString('en-US') : '—'}</span>${x.rank ? dlt(key + '.rank', '', true) : ''}<span class="det">${x.q ? 'Quintile ' + x.q + dlt(key + '.q', '', true) : ''}${x.outOf ? (x.q ? ' · ' : '') + 'of ' + x.outOf.toLocaleString('en-US') : ''}${x.nh ? ' · New Hire' : ''}</span></td>`;
+    return `<td><span class="v ${qTone(x.q)}">${x.rank ? '#' + x.rank.toLocaleString('en-US') : '—'}</span>${x.rank ? dlt(key + '.rank', '', true) : ''}<span class="det">${x.q ? 'Quintile ' + x.q + dlt(key + '.q', '', true) : ''}${x.outOf ? (x.q ? ' · ' : '') + 'of ' + x.outOf.toLocaleString('en-US') : ''}${x.nh ? ' · NH' : ''}</span></td>`;
   };
   // Units each rep still needs to reach their goal (125%)
   const CORE = [['voice','Voice'],['bts','BTS'],['hsi','HSI']];
