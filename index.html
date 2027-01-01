@@ -112,6 +112,10 @@ tr.lead td{background:var(--surf)}
 .ready{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:3fr 2fr;gap:.9rem}
 #c-ready{min-height:0;display:flex}#c-ready table{flex:1;height:100%}
 #c-ready th{font-size:1.15rem}#c-ready .name{font-size:1.9rem}#c-ready .in{font-size:1.6rem;font-weight:700}
+.board{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1fr 23rem;gap:.9rem}.bl{min-width:0;min-height:0;display:flex;flex-direction:column;gap:.9rem}
+#c-board th{font-size:1rem}#c-board .name{font-size:1.7rem}#c-board .v{font-size:1.8rem;font-weight:800}#c-board .z{color:var(--muted);opacity:.55}#c-board .in{font-size:1.15rem;font-weight:600;white-space:nowrap}
+#c-board .st td{background:var(--surf)}.goals{justify-content:space-between;padding:1rem 1.4rem;min-height:0}.goals h3{font-size:1.5rem;font-weight:700;color:var(--accent2)}
+.goals p{display:flex;justify-content:space-between;gap:.6rem;font-size:1.3rem;border-top:1px solid var(--soft);padding-top:.45rem}.goals b{font-weight:700;white-space:nowrap}
 #c-ready .mg{color:var(--mag)}
 .side{display:grid;grid-template-rows:1fr 1fr;gap:.9rem;min-height:0}.side .tile{display:flex;flex-direction:column;justify-content:center;padding-left:2rem}
 .side .tl{font-size:1.8rem}.side .tv{font-size:5.8rem;line-height:1.1}.side .tv small{font-size:1.9rem}.side p{font-size:1.4rem;color:var(--muted)}
@@ -182,7 +186,7 @@ const TEAMS = {};
 // qGoal: the store's CS Nation quintile goal for the month.
 const MONTHS = [
   { label: "January 2027 (Live)", live: true, name: "January", snapKey: "ec_snap_jan27_v1", qGoal: 1,
-    tabs: { actuals: 5004, goals: 5003, pacing: 5001, updates: 5002, payout: 5007, leaderboard: 5008, today: 5009, accolades: 5010, ready: 5012 } },
+    tabs: { actuals: 5004, goals: 5003, pacing: 5001, updates: 5002, payout: 5007, leaderboard: 5008, today: 5009, accolades: 5010, ready: 5012, board: 5011 } },
   { label: "December 2026 (Finals pending)", name: "December", qGoal: 2,
     tabs: { actuals: 4004, goals: 1015228175, pacing: 4001, updates: 4002, payout: 4007, leaderboard: 4008 } },
   { label: "November 2026 (Final)", dataUrl: csv(1104), goalsUrl: csv(1608195320), exclude: ["Visa App Rate", "APK"] },  // never entered for Nov
@@ -378,7 +382,17 @@ function readAccolades(rows) {
     .filter(x => (x.name || x.head) && (!x.until || isNaN(Date.parse(x.until)) || new Date(x.until) >= start));
 }
 
-// "January Readiness": today's Pre-Connects by rep and the sales observation count. No log time yet means the feed isn't running, so the screen stays off.
+// "January Updates": the day's sales board by rep, and the Actual vs. Daily Goal lines in the last column.
+function readBoard(rows) {
+  const h = rows[0] || [], si = rows.findIndex(r => r[0] === 'Store'), li = h.indexOf('Logged today');
+  if (h[0] !== 'Rep' || si < 0 || li < 0) throw new Error('Updates board header not found');
+  const cols = h.slice(1, li), line = r => ({ name: r[0], v: cols.map((_, i) => num(r[i + 1]) || 0), in: /yes/i.test(r[li] || '') });
+  const gr = rows.find(r => /daily goal/i.test(r[0] || '')) || [], goal = {};
+  for (let i = 1; i < gr.length - 1; i += 2) if (cols.includes(gr[i])) goal[gr[i]] = num(gr[i + 1]);
+  return { cols, goal, reps: rows.slice(1, si).filter(r => r[0]).map(line), store: line(rows[si]),
+    lines: rows.map(r => r[li + 2] || '').filter(x => x.includes(':')).map(x => { const i = x.indexOf(':'); return [x.slice(0, i).trim(), x.slice(i + 1).trim()]; }) };
+}
+// "January Readiness": who is on today, their Pre-Connects, and the sales observation count. With no schedule and no logged email there is nothing to show, so the screen stays off.
 function readReady(rows) {
   const oi = rows.findIndex(r => /^sales observations/i.test(r[0] || '')); if (oi < 0) throw new Error('Readiness rows not found');
   const di = rows.findIndex((r, i) => i > oi && /of \d+/.test(r[2] || '')), last = rows.slice(di + 1).find(r => r[0] && /\d/.test(r[1] || ''));   // reads "none yet" or the log's column titles before the first email
@@ -386,7 +400,7 @@ function readReady(rows) {
   const names = new Set(['Dominique', 'U-Sun', 'Clove', 'Alani', 'Yakira', 'Nicole', 'Kaleigh', 'Alex', 'Austin']);
   const reps = rows.slice(oi + 1, di).filter(r => names.has(r[0])).map(r => ({ name: r[0], done: /^done$/i.test(r[1] || ''), on: /^true$/i.test(r[2] || '') }));
   if (!reps.length) throw new Error('Readiness names not found');
-  return last ? { obs: num(rows[oi][1]) || 0, goal: num((rows[oi][2] || '').replace(/\D/g, '')) || 3, reps } : null;
+  return last || reps.some(r => r.on) ? { live: !!last, obs: num(rows[oi][1]) || 0, goal: num((rows[oi][2] || '').replace(/\D/g, '')) || 3, reps } : null;
 }
 
 async function loadLive(src) {
@@ -403,8 +417,8 @@ async function loadLive(src) {
   data.reps.forEach(r => r.val.social = social ? (social[r.name] ?? 0) : null);
   data.store.social = social ? data.reps.reduce((n, r) => n + r.val.social, 0) : null;
   const opt = async (id, fn) => { try { return id ? fn(await getCSV(csv(id))) : null; } catch (e) { console.warn('Optional tab', id, e); return null; } };
-  const [today, acc, ready] = await Promise.all([opt(t.today, readToday), opt(t.accolades, readAccolades), opt(t.ready, readReady)]);   // extra screens are skipped, not errors, when a tab is missing
-  return { src, goals, data, pacing, payout, lb, missing, today, acc, ready };
+  const [today, acc, ready, board] = await Promise.all([opt(t.today, readToday), opt(t.accolades, readAccolades), opt(t.ready, readReady), opt(t.board, readBoard)]);   // extra screens are skipped, not errors, when a tab is missing
+  return { src, goals, data, pacing, payout, lb, missing, today, acc, ready, board };
 }
 
 function score(rep) {
@@ -647,7 +661,7 @@ function renderArchive({ metrics, reps, storeRow, total }) {
 }
 
 /* ===== EXTRA SCREENS: today's sales and accolades ===== */
-let extra = { today: null, acc: null, ready: null };
+let extra = { today: null, acc: null, ready: null, board: null };
 const UNITS = [['voice', 'Voice'], ['bts', 'BTS'], ['hsi', 'HSI'], ['ban', 'New BAN']];
 function renderToday(t) {
   if (!t) return '';
@@ -664,10 +678,22 @@ function renderReady(d) {
   const set = d.reps.some(r => r.on), list = set ? d.reps.filter(r => r.on || r.done) : d.reps, done = list.filter(r => r.done).length;
   const reps = [...list].sort((a, b) => b.done - a.done);
   const tile = (l, v, of, note, hit) => `<div class="tile"><div class="tl">${l}</div><div class="tv"><span class="${hit ? 'cg' : ''}">${v}</span> <small>${of}</small></div><p>${note}</p></div>`;
-  return `<div class="sh"><h2>Ready for the floor</h2><p>${set ? 'On the schedule today · ' : ''}Pre-Connects are due before the floor</p></div>
+  return `<div class="sh"><h2>Ready for the floor</h2><p>${set ? 'On the schedule today · ' : ''}${d.live ? 'Pre-Connects are due before the floor' : 'Counts start with the first Intelocate email'}</p></div>
     <section class="ready"><div class="card" id="c-ready"><table><thead><tr><th class="l">Rep</th><th>Pre-Connect</th></tr></thead><tbody>${reps.map(r =>
-      `<tr><td class="l name">${esc(r.name)}</td><td class="in ${r.done ? 'cg' : set ? 'mg' : 'cm'}">${r.done ? '✓ Done' : set ? 'Still needed' : 'Not yet'}</td></tr>`).join('')}</tbody></table></div>
+      `<tr><td class="l name">${esc(r.name)}</td><td class="in ${r.done ? 'cg' : set && d.live ? 'mg' : 'cm'}">${r.done ? '✓ Done' : set && d.live ? 'Still needed' : 'Not yet'}</td></tr>`).join('')}</tbody></table></div>
     <div class="side">${tile('Pre-Connects in', done, set ? `of ${list.length} today` : 'so far today', 'One per rep before the floor', done === list.length)}${tile('Sales observations', r1(d.obs), `of ${d.goal} today`, 'Store goal for the day', d.obs >= d.goal)}</div></section>`;
+}
+// The full sales board. Lists who is on today, plus anyone else who logged something; everyone when there is no schedule.
+function renderBoard(b, t, ready) {
+  const on = new Set(ready ? ready.reps.filter(r => r.on).map(r => r.name) : []), sum = r => r.v[0] + r.v[1] + r.v[2];
+  const reps = b.reps.filter(r => !on.size || on.has(r.name) || r.in || r.v.some(x => x)).sort((x, y) => sum(y) - sum(x) || y.v[3] - x.v[3] || x.name.localeCompare(y.name));
+  const tile = (n, i) => { const g = b.goal[n], v = b.store.v[i]; return `<div class="tile"><div class="tl">${esc(n)}</div><div class="tv"><span class="${g && v >= g ? 'cg' : ''}">${r1(v)}</span>${g ? ` <small>of ${r1(g)}</small>` : ''}</div></div>`; };
+  const cells = r => r.v.map(x => `<td><span class="v ${x ? '' : 'z'}">${r1(x)}</span></td>`).join('');
+  return `<div class="sh"><h2>Today's sales</h2><p>${t && t.label ? esc(t.label) + ' · ' : ''}${on.size ? 'On the schedule today · ' : ''}As logged by reps, before deacts</p></div>
+    <section class="board"><div class="bl"><div class="big">${b.cols.slice(0, 4).map(tile).join('')}</div>
+    <div class="card grow" id="c-board"><table><thead><tr><th class="l">Rep</th>${b.cols.map(c => `<th>${esc(c)}</th>`).join('')}<th>Logged today</th></tr></thead><tbody>${reps.map(r =>
+      `<tr><td class="l name">${esc(r.name)}</td>${cells(r)}<td class="in ${r.in ? 'cg' : 'cm'}">${r.in ? '✓ Yes' : 'Not yet'}</td></tr>`).join('')}<tr class="st"><td class="l name">Store</td>${cells(b.store)}<td></td></tr></tbody></table></div></div>
+    <div class="card goals"><h3>Actual vs. Daily Goal</h3>${b.lines.map(([k, v]) => `<p><span>${esc(k)}</span><b>${esc(v)}</b></p>`).join('')}</div></section>`;
 }
 // Who leads each category. Ties share the card; a 4-way tie or more isn't a leader.
 function leaders({ data, lb }) {
@@ -719,13 +745,14 @@ function step(n) {
 async function renderExtras(res) {
   if (res.today) extra.today = res.today;
   if (res.acc) extra.acc = res.acc;
+  if (res.board) extra.board = res.board;
   extra.ready = res.ready;   // never hold an old copy: yesterday's "Done" would be wrong
   if (!sold(res) && !prevMonth) {   // nothing sold yet this month: show last month's leaders
     const src = MONTHS.find(m => m.tabs && !m.live);
     if (src) try { prevMonth = await loadLive(src); } catch (e) { console.warn('Last month leaders', e); }
   }
   if (curSrc !== res.src) return;
-  $('s-today').innerHTML = renderToday(extra.today);
+  $('s-today').innerHTML = extra.board ? renderBoard(extra.board, extra.today, extra.ready) : renderToday(extra.today);
   $('s-ready').innerHTML = renderReady(extra.ready);
   $('s-accolades').innerHTML = renderAccolades(extra.acc, res, prevMonth);
   if (!filled().some(([id]) => id === onScreen) || !rotTimer) showScreen(onScreen);
@@ -799,7 +826,7 @@ function applyTheme(src) {
 async function fetchData() {
   const src = MONTHS[$('month-selector').value], mine = ++seq;
   applyTheme(src);
-  if (curSrc !== src) { curSrc = src; ['s-board', 's-today', 's-ready', 's-accolades'].forEach(id => $(id).innerHTML = ''); extra = { today: null, acc: null, ready: null }; winQueue.length = 0; if (winsOpen) nextWin(); showScreen('s-board'); $('days').textContent = ''; $('month-bar').style.width = '0'; $('sub').textContent = ''; $('sync-label').textContent = 'Loading Data...'; }
+  if (curSrc !== src) { curSrc = src; ['s-board', 's-today', 's-ready', 's-accolades'].forEach(id => $(id).innerHTML = ''); extra = { today: null, acc: null, ready: null, board: null }; winQueue.length = 0; if (winsOpen) nextWin(); showScreen('s-board'); $('days').textContent = ''; $('month-bar').style.width = '0'; $('sub').textContent = ''; $('sync-label').textContent = 'Loading Data...'; }
   const tag = $('period-tag'), err = $('err'), warn = $('warn');
   try {
     const result = src.tabs ? await loadLive(src) : await loadArchive(src);
