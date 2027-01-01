@@ -3,55 +3,57 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Emerald City Sales - December</title>
-<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Cinzel:wght@600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<title>Greenwood Sales</title>
+<link rel="icon" type="image/png" href="brand/greenwood-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..115,400..800&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 /* Everything is sized in rem, so the page scales to any 16:9 TV (16px at 1080p) */
 html{font-size:clamp(9px,min(.8333vw,1.4815vh),32px)}
-:root{--bg:#f0faf5;--card:#fff;--surf:#f4faf7;--lift:#e8f5ef;--accent:#047857;--accent2:#059669;--text:#0d2b1f;--muted:#4d7a64;
---soft:rgba(5,150,105,.16);--mid:rgba(5,150,105,.3);--shadow:rgba(0,0,0,.08);--good:#067647;--warn:#9a5b00;--bad:#c4302b;
---fd:'Cinzel',serif;--fh:'Cinzel',serif;--fb:'Outfit',sans-serif}
-[data-theme="dark"]{--bg:#0b120f;--card:#111c17;--surf:#16241e;--lift:#1d2e26;--accent:#6ee7b7;--accent2:#34d399;--text:#f1f5f9;--muted:#94a3b8;
---soft:rgba(52,211,153,.18);--mid:rgba(52,211,153,.32);--shadow:rgba(0,0,0,.4);--good:#5ee08a;--warn:#f6c453;--bad:#ff7b72}
-/* December holiday theme */
-body.holiday{--bg:#06140e;--card:#0d2218;--surf:#123020;--lift:#18402a;--accent:#f2c14e;--accent2:#ffd877;--text:#f8f3e8;--muted:#a3c2ae;
---soft:rgba(242,193,78,.18);--mid:rgba(242,193,78,.38);--shadow:rgba(0,0,0,.45);--good:#5ee08a;--warn:#f6c453;--bad:#ff7b72;--fh:'Mountains of Christmas','Cinzel',cursive}
-body{font-family:var(--fb);background:var(--bg);color:var(--text);line-height:1.3;height:100vh;overflow:hidden;
-background-image:radial-gradient(ellipse 55% 40% at 12% -5%,rgba(16,185,129,.16),transparent 60%),radial-gradient(ellipse 45% 35% at 92% 102%,rgba(217,56,58,.14),transparent 60%)}
+:root{--bg:#e9efe6;--card:#fff;--surf:#f3f7f1;--lift:#dfe9dc;--accent:#0b8457;--accent2:#0f5a41;--text:#0f2a20;--muted:#4b6558;
+--soft:#d3dfd1;--mid:#b3c7b3;--good:#067647;--warn:#945600;--bad:#c4302b;--band:#0f3b2c;--leaf:#a6db5c;--mag:#e20074;--pink:#ff5fa8;--fb:'Archivo',system-ui,sans-serif}
+[data-theme="dark"]{--bg:#0a1f17;--card:#12301f;--surf:#173927;--lift:#214a34;--accent:#4fc08d;--accent2:#a9d9c0;--text:#f2f7ef;--muted:#a5c0b0;
+--soft:#24483a;--mid:#39654f;--good:#6fe39b;--warn:#f6c453;--bad:#ff8a80;--band:#0f3b2c}
+body{font-family:var(--fb);font-variant-numeric:tabular-nums;background:var(--bg);color:var(--text);line-height:1.3;height:100vh;overflow:hidden}
 body.archive{height:auto;min-height:100vh;overflow:auto}
-.app{position:relative;z-index:1;width:97%;height:100vh;margin:0 auto;padding:.8rem 0;display:flex;flex-direction:column;gap:.7rem}
+.app{height:100vh;padding:0 1.6rem .8rem;display:flex;flex-direction:column;gap:.7rem}
 body.archive .app{height:auto}
 
-.hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 1.8rem .6rem;background:linear-gradient(135deg,var(--card) 55%,var(--lift));border:1px solid var(--mid);border-radius:1rem;overflow:hidden;box-shadow:0 .25rem 1.2rem var(--shadow)}
-body.holiday .hero::before{content:'';position:absolute;left:0;right:0;top:0;height:.4rem;background:repeating-linear-gradient(135deg,#d9383a 0 .9rem,#f8f3e8 .9rem 1.8rem)}
-.eyebrow{font-family:var(--fd);font-size:.75rem;letter-spacing:.3em;color:var(--accent2);text-transform:uppercase}
-.title{font-family:var(--fh);font-size:2.2rem;line-height:1.15}
-body.holiday .title{font-size:2.9rem}
-.title span.gr{color:var(--accent)}
-.sub{font-size:1rem;color:var(--muted)}
-.sub b{color:var(--text);font-weight:600}
-.hero-right{display:flex;flex-direction:column;align-items:flex-end;gap:.45rem}
+.hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:0 -1.6rem;padding:1rem 1.6rem 1.25rem;background:var(--band);color:#fff;overflow:hidden}
+.rings{position:absolute;right:16rem;top:50%;height:34rem;transform:translateY(-50%);fill:none;stroke:#fff;opacity:.07;pointer-events:none}
+.brand{position:relative;display:flex;align-items:center;gap:2rem}
+.brand>img{height:8.2rem;margin:-1.1rem 0;width:auto;display:block}
+.brand svg{height:3.1rem;width:auto;display:block}
+.eyebrow{font-size:1rem;font-weight:600;color:var(--pink)}
+.title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sub{font-size:1.25rem;color:#cfe3d6}
+.sub b{color:#fff;font-weight:700}
+/* selling days used so far, along the bottom edge of the header */
+.month{position:absolute;left:0;right:0;bottom:0;height:.45rem;background:#ffffff26}
+.month i{display:block;height:100%;width:0;background:var(--mag)}
+.hero-right{position:relative;display:flex;flex-direction:column;align-items:flex-end;gap:.45rem}
 .row{display:flex;gap:.5rem;align-items:center}
 .btn,.month-selector{font-family:var(--fb);font-size:.85rem;border-radius:2rem;padding:.3rem 1rem;cursor:pointer;background:var(--surf);border:1px solid var(--mid);color:var(--text)}
 .tag-sync{font-size:.85rem;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:.5rem}
 .tag-sync.live{color:var(--good)}
 .dot{width:.6rem;height:.6rem;border-radius:50%;background:currentColor;display:none}.live .dot{display:block}
-.days{font-size:1.05rem;font-weight:600}
+.days{font-size:1.5rem;font-weight:700;line-height:1.1}
+.hero .chg,.hero .tag-sync{color:#bcd6c6}.hero .tag-sync.live{color:var(--leaf)}
+.hero .btn,.hero .month-selector{background:#1b4d3b;border-color:#3d7560;color:#fff}
 
 .msg{display:none;border-radius:.6rem;padding:.4rem 1rem;font-size:.95rem;font-weight:500}
 .msg.show{display:block}.err{background:#3b1219;border:1px solid #dc2626;color:#fca5a5}.warnbar{background:#3a2a0b;border:1px solid #d97706;color:#fcd34d}
 
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.7rem}
-.tile{background:var(--card);border:1px solid var(--soft);border-radius:1rem;padding:.7rem 1rem;box-shadow:0 .25rem .9rem var(--shadow)}
-.tile.social,.tile.cs{border:2px solid var(--accent)}
+.tile{background:var(--card);border:1px solid var(--soft);border-radius:1rem;padding:.7rem 1rem}
+.tile.cs{background:var(--band);border:2px solid var(--mag);color:#fff;--accent2:#fff;--muted:#bcd6c6;--lift:#2a5b48;--text:#fff;--good:#a6db5c;--warn:#f6c453;--bad:#ff9a90}
 /* change arrows: movement since the last update (green = better, red = worse) */
 .dlt{font-size:.8rem;font-weight:700;white-space:nowrap;margin-left:.3rem;vertical-align:middle}
 .dlt.up{color:var(--good)}.dlt.dn{color:var(--bad)}
 .dlt.blk{display:block;margin-left:0;font-size:.74rem;line-height:1.1}
 .chg{font-size:.8rem;color:var(--muted);font-weight:500}
-.tl{font-family:var(--fd);font-size:.74rem;letter-spacing:.14em;color:var(--accent2);text-transform:uppercase;white-space:nowrap}
-.tv{font-size:2.5rem;font-weight:700;line-height:1.15;white-space:nowrap}
+.tl{font-size:1.05rem;font-weight:700;color:var(--accent2);white-space:nowrap}
+.tv{font-size:2.6rem;font-weight:800;line-height:1.15;white-space:nowrap}
 .tv small{font-size:1rem;font-weight:400;color:var(--muted)}
 .bar{position:relative;height:.55rem;border-radius:1rem;background:var(--lift);margin:.3rem 0}
 .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:1rem;background:var(--accent)}
@@ -59,20 +61,20 @@ body.holiday .title{font-size:2.9rem}
 .trend{display:block;font-size:.8rem;font-weight:600;line-height:1.15}
 .bar b{position:absolute;top:-.2rem;bottom:-.2rem;width:2px;background:var(--text)}
 .tn{font-size:.88rem;color:var(--muted);white-space:nowrap}
-.st{font-size:.95rem;font-weight:600;white-space:nowrap}
+.st{font-size:.9rem;font-weight:600;white-space:nowrap}
 .cg{color:var(--good)}.cy{color:var(--warn)}.cr{color:var(--bad)}.cm{color:var(--muted)}
 
-.card{background:var(--card);border:1px solid var(--soft);border-radius:1rem;padding:.6rem 1rem;display:flex;flex-direction:column;box-shadow:0 .25rem .9rem var(--shadow)}
+.card{background:var(--card);border:1px solid var(--soft);border-radius:1rem;padding:.6rem 1rem;display:flex;flex-direction:column}
 .card.grow{flex:1 1 auto;min-height:0}
 .chead{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.3rem}
-.lbl{font-family:var(--fd);font-size:.8rem;letter-spacing:.2em;color:var(--accent2);text-transform:uppercase}
+.lbl{font-size:1.25rem;font-weight:700;color:var(--accent2)}
 .key{font-size:.85rem;color:var(--muted);flex:1;text-align:right}
 .fsb{background:var(--surf);border:1px solid var(--soft);color:var(--muted);border-radius:.5rem;width:1.8rem;height:1.8rem;cursor:pointer}
 .card:fullscreen{padding:2rem;background:var(--bg)}
 .tw{flex:1 1 auto;min-height:0;overflow:auto}
 table{width:100%;border-collapse:collapse}
 .card.grow table{height:100%}
-th{padding:.35rem .4rem;font-family:var(--fd);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--surf);border-bottom:1px solid var(--soft);white-space:nowrap}
+th{padding:.35rem .4rem;font-size:.88rem;font-weight:600;line-height:1.15;color:var(--muted);background:var(--surf);border-bottom:1px solid var(--soft);white-space:nowrap}
 th.hs{color:var(--accent2)}
 td{padding:.15rem .4rem;border-bottom:1px solid var(--soft);text-align:center;white-space:nowrap;font-size:1.05rem}
 td.l,th.l{text-align:left}
@@ -81,9 +83,13 @@ td.l,th.l{text-align:left}
 .det.cr{color:var(--bad)}
 .name{font-size:1.35rem;font-weight:700}
 .rb{display:inline-flex;align-items:center;justify-content:center;width:1.8rem;height:1.8rem;border-radius:50%;font-weight:700;background:var(--lift);color:var(--muted)}
-.rb.g{background:#d9a117;color:#1c1400}.rb.s{background:#b6bec9;color:#111}.rb.b{background:#b8733a;color:#fff}
+.rb.g{background:var(--mag);color:#fff}.rb.s{background:#0b8457;color:#fff}.rb.b{background:#8fd9b6;color:#0f2a20}
 .pill{display:inline-block;padding:.1rem .7rem;border-radius:2rem;font-weight:700;background:var(--lift);border:1px solid var(--mid)}
 tr.store td{background:var(--surf);font-weight:600;border-bottom:none}
+.sc{font-size:1.35rem;font-weight:800}
+.sbar{display:block;position:relative;height:.35rem;width:5.5rem;margin:.15rem auto 0;border-radius:1rem;background:var(--lift)}
+.sbar i{position:absolute;left:0;top:0;bottom:0;border-radius:1rem;background:var(--accent)}
+tr.lead td{background:var(--surf)}
 .pay{font-size:1rem;font-weight:600}
 
 .teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:.7rem}
@@ -91,32 +97,66 @@ tr.store td{background:var(--surf);font-weight:600;border-bottom:none}
 .team.first{border-color:var(--accent)}
 .team .ts{font-size:2rem;font-weight:300}
 
-.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;display:none}
-body.holiday .snow{display:block}
-.snow i{position:absolute;top:-2vh;border-radius:50%;background:#fff;animation:fall linear infinite}
-@keyframes fall{to{transform:translate3d(2vw,104vh,0)}}
-@media(prefers-reduced-motion:reduce){.snow{display:none!important}}
+
+/* rotating screens */
+.screen{display:none}.screen.on{display:contents}
+.dots{display:flex;gap:.4rem;margin-right:.6rem}
+.dots i{width:.7rem;height:.7rem;border-radius:50%;background:#ffffff40}.dots i.on{background:var(--pink)}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:.3rem .2rem 0}
+.sh h2{font-size:2.6rem;font-weight:800;line-height:1.1;color:var(--accent2)}
+.sh p{font-size:1.25rem;color:var(--muted)}
+.big{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem}
+.big .tl{font-size:1.5rem}.big .tv{font-size:5.4rem;line-height:1.05}.big .tv small{font-size:1.7rem}
+#c-today th{font-size:1.15rem}#c-today .name{font-size:1.9rem}#c-today .v{font-size:2.3rem;font-weight:800}#c-today .of{font-size:1.2rem}
+#c-today .z{color:var(--muted);opacity:.55}#c-today .in{font-size:1.25rem;font-weight:600}
+.acc{flex:1 1 auto;min-height:0;display:flex;flex-wrap:wrap;gap:.9rem}
+.acc div{flex:1 1 calc(100% / var(--c) - .9rem);min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.5rem;background:var(--card);border:1px solid var(--soft);border-radius:1rem;padding:1rem 1.6rem;overflow:hidden}
+.acc div.hi{background:var(--band);border:3px solid var(--mag);color:#fff;--muted:#bcd6c6;--accent2:#ff8cc2}
+.acc h3{font-size:1.8rem;font-weight:700;color:var(--accent2);line-height:1.15}
+.acc b{font-size:4rem;font-weight:800;line-height:1.05;overflow-wrap:anywhere}.acc b.sm{font-size:2.6rem}
+.acc p{font-size:1.6rem;color:var(--muted);line-height:1.25}
+.notes{display:flex;flex-direction:column;gap:.5rem}
+.notes p{background:var(--card);border:1px solid var(--soft);border-radius:1rem;padding:.8rem 1.6rem;font-size:1.6rem}
+/* full-screen win alert */
+.win{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;background:#0f3b2c;color:#fff;text-align:center;padding:4rem;overflow:hidden}
+.win.on{display:flex}
+.win h2{font-size:8rem;font-weight:800;line-height:1;overflow-wrap:anywhere}
+.win h3{font-size:4rem;font-weight:700;color:#ff8cc2;line-height:1.1}
+.win p{font-size:2rem;color:#cfe3d6}
+.win img,.win h2,.win h3,.win p{position:relative;z-index:1}
+.win i{position:absolute;top:-6vh;width:2.2rem;height:2.2rem;border-radius:80% 0 80% 0;animation:petal linear infinite}
+@keyframes petal{to{transform:translate3d(6vw,116vh,0) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.win i{display:none}}
 </style>
 </head>
 <body>
-<div class="snow" id="snow"></div>
 <div class="app">
   <header class="hero">
-    <div>
-      <div class="eyebrow">Connectivity Source &mdash; Emerald City</div>
-      <h1 class="title" id="title">Greenwood <span class="gr">Sales</span></h1>
-      <div class="sub" id="sub"></div>
+    <svg class="rings" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="12" stroke-width="4"/><circle cx="100" cy="100" r="24" stroke-width="2.5"/><circle cx="100" cy="100" r="35" stroke-width="5"/><circle cx="100" cy="100" r="49" stroke-width="2.5"/><circle cx="100" cy="100" r="60" stroke-width="4"/><circle cx="100" cy="100" r="74" stroke-width="6"/><circle cx="100" cy="100" r="88" stroke-width="3"/></svg>
+    <div class="brand">
+      <img src="brand/greenwood-badge-small.webp" alt="">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="262 85 612 97" role="img" aria-label="Greenwood, Emerald City"><path fill="#FFFFFF" d="M291.4 138.9Q277.3 138.9 271.4 132.3Q265.6 125.6 268 112.4Q269.5 103.6 274.3 97.8Q279 91.9 286.6 88.9Q294.1 85.9 304 85.9Q309.9 85.9 314.9 87.2Q319.9 88.4 323.5 90.8Q327 93.2 328.6 96.9Q330.2 100.5 329.3 105.3H312.6Q312.9 103.7 312.2 102.4Q311.6 101.1 310.1 100.2Q308.7 99.3 306.7 98.9Q304.8 98.4 302.5 98.4Q298.9 98.4 296.1 99.2Q293.3 100 291.2 101.7Q289.1 103.3 287.9 105.5Q286.6 107.8 286 110.7L285.4 114.1Q284.7 118.1 285.7 120.9Q286.7 123.6 289.5 125Q292.3 126.4 296.9 126.4Q300.1 126.4 302.9 125.7Q305.8 124.9 307.7 123.5Q309.6 122.1 309.9 120.1L310 119.8H296.5L298.3 109.4H328.6L323.5 138H314.1L313.4 132.7Q310.4 134.7 307 136.1Q303.6 137.5 299.8 138.2Q295.9 138.9 291.4 138.9ZM333.9 138 343.1 86.8H381Q386.8 86.8 390.2 89.2Q393.6 91.5 394.8 95.3Q396.1 99.1 395.3 103.5Q394.4 108.5 391.4 112.4Q388.4 116.3 383.8 118.6L390.4 138H370.9L366.1 121.4H354.2L351.2 138ZM356.4 109.4H371.8Q373.8 109.4 375.4 107.9Q377 106.5 377.5 104.1Q377.7 102.5 377.3 101.4Q376.9 100.3 375.9 99.6Q375 99 373.6 99H358.3ZM397.7 138 407 86.8H456.2L454 99.3H422.1L420.9 106.2H448.3L446.1 118.1H418.7L417.4 125.5H449.8L447.6 138ZM456.4 138 465.6 86.8H514.8L512.6 99.3H480.7L479.5 106.2H506.9L504.7 118.1H477.4L476 125.5H508.4L506.2 138ZM514.9 138 524.1 86.8H539L555.9 106.6Q556.4 107.2 557.1 108.3Q557.9 109.4 558.7 110.5Q559.6 111.7 560.1 112.4L560.6 112.4Q560.9 110.8 561.2 108.9Q561.6 107 561.8 105.7L565.2 86.8H581.3L572.1 138H557.2L540 117.7Q538.9 116.3 537.8 114.9Q536.7 113.5 536 112.5L535.5 112.6Q535.3 113.8 535 115.4Q534.7 117.1 534.5 118.4L530.9 138ZM591.4 138 587.2 86.8H605.1L606.3 109.1Q606.4 110.2 606.5 111.7Q606.5 113.2 606.5 114.6Q606.6 116 606.6 117H607Q607.3 116.3 607.7 115.2Q608.1 114.2 608.4 113.2Q608.8 112.1 609.3 111Q609.7 109.9 610 109.1L619.1 86.8H638.3L639.5 109.1Q639.6 110.1 639.6 111.5Q639.6 113 639.7 114.4Q639.7 115.9 639.7 117H640.1Q640.4 116.2 640.8 115.2Q641.2 114.2 641.6 113.1Q642 112 642.5 111Q642.9 109.9 643.2 109.1L652.4 86.8H669L646.4 138H626.8L625.4 111.7Q625.4 110.6 625.3 109.3Q625.2 108 625.2 106.8Q625.1 105.7 625.1 104.9H624.7Q624.3 105.8 623.8 107Q623.3 108.3 622.8 109.5Q622.3 110.7 621.9 111.7L611 138ZM694.1 138.9Q684.6 138.9 678.2 135.8Q671.9 132.7 669.2 126.8Q666.6 120.9 668.1 112.4Q669.7 103.9 674.4 98Q679.2 92.1 686.6 89Q694.1 85.9 703.6 85.9Q713.3 85.9 719.6 89Q725.9 92.1 728.6 98Q731.2 103.9 729.6 112.4Q728.1 120.9 723.4 126.8Q718.6 132.7 711.2 135.8Q703.7 138.9 694.1 138.9ZM696.4 126.4Q699.4 126.4 702 125.5Q704.6 124.6 706.6 123Q708.5 121.3 709.8 119Q711.1 116.7 711.5 114L712.1 110.7Q712.6 108 712.2 105.7Q711.8 103.5 710.4 101.8Q709 100.2 706.7 99.3Q704.5 98.4 701.4 98.4Q698.3 98.4 695.7 99.3Q693.2 100.2 691.2 101.8Q689.2 103.5 688 105.7Q686.7 108 686.2 110.7L685.6 114Q685.2 116.7 685.6 119Q686 121.3 687.4 123Q688.8 124.6 691 125.5Q693.3 126.4 696.4 126.4ZM762.3 138.9Q752.8 138.9 746.4 135.8Q740.1 132.7 737.5 126.8Q734.8 120.9 736.3 112.4Q737.9 103.9 742.7 98Q747.4 92.1 754.9 89Q762.3 85.9 771.8 85.9Q781.5 85.9 787.8 89Q794.1 92.1 796.8 98Q799.4 103.9 797.9 112.4Q796.3 120.9 791.6 126.8Q786.8 132.7 779.4 135.8Q772 138.9 762.3 138.9ZM764.6 126.4Q767.6 126.4 770.2 125.5Q772.8 124.6 774.8 123Q776.8 121.3 778 119Q779.3 116.7 779.8 114L780.4 110.7Q780.9 108 780.4 105.7Q780 103.5 778.6 101.8Q777.2 100.2 774.9 99.3Q772.7 98.4 769.6 98.4Q766.5 98.4 764 99.3Q761.4 100.2 759.4 101.8Q757.5 103.5 756.2 105.7Q755 108 754.5 110.7L753.9 114Q753.4 116.7 753.8 119Q754.3 121.3 755.6 123Q757 124.6 759.2 125.5Q761.5 126.4 764.6 126.4ZM802.1 138 811.3 86.8H837.1Q846.3 86.8 852.2 89.7Q858.1 92.5 860.5 98.2Q862.8 103.9 861.3 112.4Q859.8 120.9 855.3 126.6Q850.9 132.3 844 135.1Q837.1 138 827.9 138ZM821.7 125.5H829.5Q832.3 125.5 834.7 124.7Q837 123.9 838.7 122.4Q840.5 120.9 841.6 118.7Q842.7 116.6 843.2 114L843.8 110.8Q844.2 108.1 843.9 106Q843.5 103.9 842.3 102.4Q841.1 100.9 839.1 100.1Q837.1 99.3 834.2 99.3H826.5Z"/><path fill="#FF5FA8" d="M268.7 178V154H287.8V158.3H273.9V163.6H286.2V167.9H273.9V173.7H288.1V178ZM297.5 178V154H305.5L308.9 166.3Q309.1 166.9 309.3 167.8Q309.6 168.8 309.8 169.7Q310 170.5 310.1 171.2H310.4Q310.5 170.7 310.7 169.8Q310.8 169 311.1 168.1Q311.3 167.1 311.5 166.3L314.9 154H322.8V178H317.6V166.6Q317.6 165 317.6 163.5Q317.7 161.9 317.7 160.7Q317.7 159.5 317.7 159.1H317.5Q317.4 159.5 317.1 160.6Q316.9 161.6 316.6 162.8Q316.3 163.9 316 164.8L312.3 178H307.7L304 164.8Q303.7 164.1 303.5 163Q303.2 162 303 161Q302.8 159.9 302.6 159.2H302.3Q302.3 160.1 302.3 161.4Q302.4 162.7 302.4 164.1Q302.4 165.5 302.4 166.6V178ZM333.1 178V154H352.2V158.3H338.3V163.6H350.6V167.9H338.3V173.7H352.5V178ZM361.9 178V154H375.1Q377.8 154 379.5 154.9Q381.3 155.9 382.2 157.6Q383.1 159.3 383.1 161.5Q383.1 163.8 382 165.6Q380.9 167.4 379 168.4L383.9 178H378.1L373.8 169.3H367.2V178ZM367.2 165.1H374.4Q376 165.1 376.9 164.2Q377.7 163.2 377.7 161.6Q377.7 160.5 377.3 159.8Q377 159 376.2 158.6Q375.5 158.2 374.4 158.2H367.2ZM390 178 399.3 154H405.7L415 178H409.3L407.6 173.3H397.2L395.4 178ZM398.6 169.1H406.1L404 163.2Q403.8 162.8 403.6 162.2Q403.4 161.7 403.2 161Q403 160.4 402.8 159.7Q402.6 159.1 402.5 158.5H402.3Q402.1 159.2 401.8 160.1Q401.5 161 401.2 161.8Q401 162.6 400.8 163.2ZM422.8 178V154H428.1V173.6H440.2V178ZM448.5 178V154H458.3Q462 154 464.7 155.3Q467.3 156.6 468.7 159.2Q470.1 161.9 470.1 166Q470.1 170.1 468.7 172.7Q467.3 175.4 464.7 176.7Q462 178 458.3 178ZM453.7 173.7H458.3Q459.8 173.7 461.1 173.2Q462.3 172.8 463.1 171.9Q463.9 171 464.3 169.6Q464.7 168.3 464.7 166.5V165.5Q464.7 163.7 464.3 162.3Q463.9 161 463.1 160.1Q462.3 159.2 461.1 158.7Q459.8 158.3 458.3 158.3H453.7ZM502 178.4Q498.2 178.4 495.6 177.1Q492.9 175.8 491.5 173Q490.1 170.3 490.1 166Q490.1 159.7 493.2 156.6Q496.3 153.6 502 153.6Q505 153.6 507.5 154.6Q509.9 155.7 511.4 157.8Q512.8 159.9 512.8 163.1H507.5Q507.5 161.4 506.8 160.2Q506.1 159.1 504.9 158.4Q503.7 157.8 502 157.8Q499.8 157.8 498.3 158.7Q496.9 159.6 496.2 161.3Q495.5 163 495.5 165.4V166.5Q495.5 169 496.2 170.7Q496.9 172.4 498.3 173.3Q499.8 174.2 502 174.2Q503.8 174.2 505 173.6Q506.3 173 507 171.8Q507.7 170.6 507.7 169H512.8Q512.8 172.2 511.4 174.3Q510 176.3 507.6 177.4Q505.1 178.4 502 178.4ZM521.8 178V154H527.1V178ZM543.3 178V158.4H535.6V154H556.3V158.4H548.5V178ZM571.8 178V168.3L562.5 154H568.5L574.5 163.7H574.6L580.6 154H586.3L577 168.3V178Z"/></svg>
+      <div>
+        <h1 class="title">Greenwood Sales</h1>
+        <div class="eyebrow">Connectivity Source · Greenwood, SC</div>
+        <div class="sub" id="sub"></div>
+      </div>
     </div>
     <div class="hero-right">
-      <div class="row"><select id="month-selector" class="month-selector" onchange="fetchData()"></select><button class="btn" id="theme-toggle" onclick="toggleTheme()">🌙 Dark</button></div>
-      <div class="days" id="days"></div>
+      <div class="row"><select id="month-selector" class="month-selector" onchange="fetchData()"></select><button class="btn" id="theme-toggle" onclick="toggleTheme()">Dark</button></div>
+      <div class="row"><div class="dots" id="dots"></div><div class="days" id="days"></div></div>
       <div class="chg" id="chg"></div>
       <div class="tag-sync" id="period-tag"><span class="dot"></span><span id="sync-label">Loading Data...</span></div>
     </div>
+    <div class="month"><i id="month-bar"></i></div>
   </header>
   <div class="msg err" id="err"></div>
   <div class="msg warnbar" id="warn"></div>
-  <div id="main" style="display:contents"></div>
+  <div id="main" style="display:contents">
+    <div class="screen on" id="s-board"></div>
+    <div class="screen" id="s-today"></div>
+    <div class="screen" id="s-accolades"></div>
+  </div>
 </div>
 
 <script>
@@ -127,11 +167,16 @@ const csv = gid => `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?fo
 const SOCIAL_GOAL = 15;      // social media posts per rep, per month
 const STRETCH = 1.25;        // strive for 125% of the official goal; 100% is the floor
 
-// December team assignments. Add every rep to turn Team Standings on, e.g. "Alex": "Team Clove"
-const DEC_TEAMS = {};
+// Team assignments for the live month. Add every rep to turn Team Standings on, e.g. "Alex": "Team Clove"
+const TEAMS = {};
 
+// Entries with "tabs" use the current layout; the one marked live is what the TV opens on.
+// New month: add an entry with its tab ids, name and a new snapKey, and take live and snapKey off the old one.
+// qGoal: the store's CS Nation quintile goal for the month.
 const MONTHS = [
-  { label: "December 2026 (Live)", live: true,
+  { label: "January 2027 (Live)", live: true, name: "January", snapKey: "ec_snap_jan27_v1", qGoal: 1,
+    tabs: { actuals: 5004, goals: 5003, pacing: 5001, updates: 5002, payout: 5007, leaderboard: 5008, today: 5009, accolades: 5010 } },
+  { label: "December 2026 (Finals pending)", name: "December", qGoal: 2,
     tabs: { actuals: 4004, goals: 1015228175, pacing: 4001, updates: 4002, payout: 4007, leaderboard: 4008 } },
   { label: "November 2026 (Final)", dataUrl: csv(1104), goalsUrl: csv(1608195320), exclude: ["Visa App Rate", "APK"] },  // never entered for Nov
   { label: "October 2026 (Final)",  dataUrl: csv(1979567923), goalsUrl: csv(1502188895), exclude: ["Visa App Rate"] },
@@ -139,7 +184,7 @@ const MONTHS = [
   { label: "July 2026 (Final)",     dataUrl: csv(333252067) },
   { label: "June 2026 (Final)",     dataUrl: csv(0) }
 ];
-const TEAM_NAMES = { "Team Dom": "The Vipers (Team Dom)", "Team Clove": "The Phantoms (Team Clove)" };
+const LIVE = MONTHS.find(m => m.live);
 
 // Score weights (normalized). 0 = shown on the board but not scored.
 const WEIGHTS = { voice:17.5, bts:17.5, hsi:12.5, ban:0, social:0, csat:10, p360:12.5, premium:12.5, vaf:12.5, apk:5, gph:0 };
@@ -184,7 +229,7 @@ const head = (title, id, key = '') => `<div class="chead"><div class="lbl">${tit
    Every number keeps its own arrow until that number changes again, so updating Voice today doesn't
    wipe the arrows from the CSAT you updated this morning. Green = better, red = worse.
    (v2: per-number tracking; bump the key whenever the scoring formula changes so old scores don't show as moves.) */
-const SNAP_KEY = 'ec_snap_dec_v2';
+const SNAP_KEY = LIVE.snapKey;
 let snap = { v: {}, p: {}, t: {}, at: null }, NOW = {};
 try { const s = JSON.parse(localStorage.getItem(SNAP_KEY)); if (s && s.v) snap = { v: s.v, p: s.p || {}, t: s.t || {}, at: s.at || null }; } catch (e) {}
 const r2 = v => Math.round(v * 100) / 100;
@@ -198,7 +243,8 @@ function trackChanges(now) {
   try { localStorage.setItem(SNAP_KEY, JSON.stringify(snap)); } catch (e) {}
 }
 // How far this number moved the last time it changed (0 = hasn't moved since this screen started watching)
-const dOf = k => snap.p[k] !== undefined && snap.v[k] !== undefined ? r2(snap.v[k] - snap.p[k]) : 0;
+let arrows = true;   // change arrows belong to the live month only
+const dOf = k => arrows && snap.p[k] !== undefined && snap.v[k] !== undefined ? r2(snap.v[k] - snap.p[k]) : 0;
 // Arrow points the way things got better or worse. lowerBetter is for ranks and quintiles (1 is best).
 function dlt(k, kind = '', lowerBetter = false, blk = false) {
   const d = dOf(k); if (!d) return '';
@@ -218,8 +264,8 @@ async function getCSV(url) {
   return parseCSV(await res.text());
 }
 
-/* ===== LIVE MONTH (December layout) ===== */
-function readGoals(rows) {
+/* ===== LIVE MONTH ===== */
+function readGoals(rows, month) {
   const find = label => rows.find(r => (r[0] || '') === label) || [];
   const store = {};
   [['voice','Postpaid Voice'],['bts','Postpaid BTS'],['hsi','HSI'],['ban','New BAN'],['acc','Accessory GP']].forEach(([k, l]) => {
@@ -232,17 +278,19 @@ function readGoals(rows) {
   const days = { total: day(/days in month$/i), gone: day(/days elapsed$/i), left: day(/days remaining$/i) };
   const reps = [];
   const start = rows.findIndex(r => r[0] === 'Rep');
+  // Early in the month rep goals can still be blank: show counts, no targets
+  const posted = start > -1 && rows.slice(start + 1).some(r => r[0] && r[0] !== 'Team Total' && num(r[3]) > 0);
   for (let i = start + 1; start > -1 && i < rows.length; i++) {
     const r = rows[i]; if (!r[0] || r[0] === 'Team Total') break;
-    if (num(r[3]) > 0) reps.push({ name: r[0], goal: { voice: num(r[3]), bts: num(r[4]), hsi: num(r[5]), ban: num(r[6]) } });
+    if (num(r[3]) > 0 || (!posted && !/manager/i.test(r[1] || ''))) reps.push({ name: r[0], goal: { voice: num(r[3]) ?? 0, bts: num(r[4]) ?? 0, hsi: num(r[5]) ?? 0, ban: num(r[6]) ?? 0 } });
   }
-  if (!reps.length || !store.voice.working || !days.total || days.gone === null) throw new Error('Could not read the December Goals tab.');
-  return { store, quality, punchMin, days, reps };
+  if (!reps.length || !days.total || days.gone === null) throw new Error(`Could not read the ${month} Goals tab.`);
+  return { store, quality, punchMin, days, reps, posted };
 }
 
-function readActuals(rows, goals) {
+function readActuals(rows, goals, month) {
   const h = rows[0] || [], col = n => h.indexOf(n);
-  if (col('Voice (Tracker)') < 0) throw new Error('December Actuals columns have changed.');
+  if (col('Voice (Tracker)') < 0) throw new Error(`${month} Actuals columns have changed.`);
   const rowFor = n => rows.find(r => r[0] === n) || [];
   const cell = (r, n) => col(n) > -1 ? r[col(n)] : '';
   const reps = goals.reps.map(g => {
@@ -264,7 +312,7 @@ function readActuals(rows, goals) {
     voice: num(cell(s, 'Voice (Tracker)')), bts: (num(cell(s, 'BTS (Tracker)')) ?? 0) + (num(cell(s, 'HSI (Tracker)')) ?? 0),
     hsi: num(cell(s, 'HSI (Tracker)')), ban: num(cell(s, 'New BAN (Tracker)')),
     csat: nz(num(cell(s, 'CSAT'))), p360: nz(pct(cell(s, 'P360'))), premium: nz(pct(cell(s, 'Premium Mix'))),
-    vaf: nz(num(cell(s, 'VAF'))), apk: nz(num(cell(s, 'APK'))), gph: nz(num(cell(s, 'GP / Labor Hr')))
+    punch: nz(pct(cell(s, 'Perfect Punch'))), vaf: nz(num(cell(s, 'VAF'))), apk: nz(num(cell(s, 'APK'))), gph: nz(num(cell(s, 'GP / Labor Hr')))
   };
   return { reps, store };
 }
@@ -304,12 +352,31 @@ function readLeaderboard(rows) {
   return { store: one(rows.find(r => isStore(r[0]))), reps };
 }
 
+// "January Today": a header row starting with Rep, each metric followed by its daily goal, then Store
+function readToday(rows) {
+  const hi = rows.findIndex(r => r[0] === 'Rep'); if (hi < 0) throw new Error('Today header not found');
+  const h = rows[hi], at = { voice: h.indexOf('Voice'), bts: h.indexOf('BTS'), hsi: h.indexOf('HSI'), ban: h.indexOf('New BAN') }, inCol = h.findIndex(c => /numbers in/i.test(c));
+  const label = rows.slice(0, hi).map(r => r[0] || '').find(c => /^(mon|tue|wed|thu|fri|sat|sun)\w*,/i.test(c)) || '';
+  const line = r => { const v = {}, g = {}; Object.entries(at).forEach(([k, c]) => { v[k] = c < 0 ? 0 : num(r[c]) ?? 0; g[k] = c < 0 ? null : num(r[c + 1]); }); return { name: r[0], v, g, in: inCol > -1 && !/^(not|no\b|–|-|$)/i.test(r[inCol] || ''), total: v.voice + v.bts + v.hsi }; };
+  const reps = []; let store = null;
+  for (let i = hi + 1; i < rows.length && rows[i][0]; i++) { if (rows[i][0] === 'Store') { store = line(rows[i]); break; } reps.push(line(rows[i])); }
+  if (!store) throw new Error('Today store row not found');
+  return { label, reps, store };
+}
+// "January Accolades": Type (Accolade or Note), Name, Headline, Detail, Show Until (blank = keep showing)
+function readAccolades(rows) {
+  const hi = rows.findIndex(r => r.includes('Headline')); if (hi < 0) throw new Error('Accolades header not found');
+  const h = rows[hi], c = n => h.indexOf(n), start = new Date(); start.setHours(0, 0, 0, 0);
+  return rows.slice(hi + 1).map(r => ({ note: /^note/i.test(r[c('Type')] || ''), name: r[c('Name')] || '', head: r[c('Headline')] || '', detail: r[c('Detail')] || '', until: r[c('Show Until')] || '' }))
+    .filter(x => (x.name || x.head) && (!x.until || isNaN(Date.parse(x.until)) || new Date(x.until) >= start));
+}
+
 async function loadLive(src) {
   const t = src.tabs;
   const [g, a, p, u, pay, lbRes] = await Promise.allSettled([t.goals, t.actuals, t.pacing, t.updates, t.payout, t.leaderboard].map(id => getCSV(csv(id))));
   if (g.status !== 'fulfilled') throw g.reason;
   if (a.status !== 'fulfilled') throw a.reason;
-  const goals = readGoals(g.value), data = readActuals(a.value, goals), missing = [];
+  const goals = readGoals(g.value, src.name), data = readActuals(a.value, goals, src.name), missing = [];
   const attempt = (res, fn, label, fallback) => { try { if (res.status !== 'fulfilled') throw res.reason; return fn(res.value); } catch (e) { console.warn(label, e); missing.push(label); return fallback; } };
   const pacing = attempt(p, readPacing, 'Pacing Tracker', null);
   const social = attempt(u, readSocial, 'Social Media counts', null);
@@ -317,7 +384,9 @@ async function loadLive(src) {
   const lb = attempt(lbRes, readLeaderboard, 'CS Nation leaderboard', { store: { rank: null, outOf: null, q: null }, reps: {} });
   data.reps.forEach(r => r.val.social = social ? (social[r.name] ?? 0) : null);
   data.store.social = social ? data.reps.reduce((n, r) => n + r.val.social, 0) : null;
-  return { goals, data, pacing, payout, lb, missing };
+  const opt = async (id, fn) => { try { return id ? fn(await getCSV(csv(id))) : null; } catch (e) { console.warn('Optional tab', id, e); return null; } };
+  const [today, acc] = await Promise.all([opt(t.today, readToday), opt(t.accolades, readAccolades)]);   // extra screens are skipped, not errors, when a tab is missing
+  return { src, goals, data, pacing, payout, lb, missing, today, acc };
 }
 
 function score(rep) {
@@ -337,6 +406,7 @@ const tierCls = (p, hasStretch = true) => p >= (hasStretch ? STRETCH * 100 : 100
 function tile({ label, actual, goal, stretch = null, kind = '', note = '', extra = '', perDay = null, key = '' }, days) {
   const rate = kind === 'rate$', isMoney = rate || kind === '$';
   const f = v => show(v, isMoney ? '$' : '');
+  if (!(goal > 0)) return `<div class="tile ${extra}"><div class="tl">${label}</div><div class="tv">${f(kind === '$' && actual != null ? Math.round(actual) : actual)}</div><div class="tn">${rate ? 'per box' : 'so far this month'}${key ? dlt(key, isMoney ? '$' : '') : ''}</div><div class="bar"></div><div class="st cm">Goal not posted yet</div><div class="tn">&nbsp;</div></div>`;
   const has = actual !== null && actual !== undefined;
   const p = !has || !(goal > 0) ? null : rate ? actual / goal * 100 : trendOf(actual, goal, days);   // a per-box rate doesn't project
   const tone = p === null ? 'cm' : tierCls(p, stretch !== null);
@@ -361,21 +431,22 @@ function tile({ label, actual, goal, stretch = null, kind = '', note = '', extra
     <div class="st">${first}</div><div class="tn">${second || '&nbsp;'}</div></div>`;
 }
 
-// CS Nation leaderboard tile: store rank and quintile. Goal is to finish in the 1st or 2nd quintile.
-const QGOAL = 2;
-const qTone = q => q === null || q === undefined ? 'cm' : q <= QGOAL ? 'cg' : q === QGOAL + 1 ? 'cy' : 'cr';
-function csTile(s) {
-  const tone = qTone(s.q), need = s.q ? s.q - QGOAL : 0;
-  const st = s.q === null ? 'Not entered yet' : need <= 0 ? '<span class="cg">✓ In the goal range</span>' : `${need} quintile${need > 1 ? 's' : ''} from 2nd`;
-  return `<div class="tile cs"><div class="tl">🏆 CS Nation</div>
+// CS Nation leaderboard tile: store rank and quintile. The goal quintile is set per month.
+const QGOAL = 2;   // reps: 1st or 2nd is green
+const Q_TEXT = { 1: '1st quintile', 2: '1st or 2nd quintile' };
+const qTone = (q, goal = QGOAL) => q === null || q === undefined ? 'cm' : q <= goal ? 'cg' : q === goal + 1 ? 'cy' : 'cr';
+function csTile(s, goal) {
+  const tone = qTone(s.q, goal), need = s.q ? s.q - goal : 0;
+  const st = s.q === null ? 'Not entered yet' : need <= 0 ? '<span class="cg">✓ In the goal range</span>' : `${need} quintile${need > 1 ? 's' : ''} from ${goal === 1 ? '1st' : '2nd'}`;
+  return `<div class="tile cs"><div class="tl">CS Nation</div>
     <div class="tv"><span class="${tone}">${s.rank ? '#' + s.rank.toLocaleString('en-US') : '—'}</span> <small>${s.outOf ? 'of ' + s.outOf.toLocaleString('en-US') : 'store rank'}</small>${s.rank ? dlt('s.lb.rank', '', true) : ''}</div>
     <div class="tn">${s.q ? 'Quintile ' + s.q : 'Quintile —'}${s.q ? dlt('s.lb.q', '', true) : ''}</div>
-    <div class="bar"><i class="${tone}" style="width:${s.q ? (6 - s.q) * 20 : 0}%"></i><b style="left:${(6 - QGOAL) * 20}%" title="2nd quintile line"></b></div>
-    <div class="st">${st}</div><div class="tn">Goal: 1st or 2nd quintile</div></div>`;
+    <div class="bar"><i class="${tone}" style="width:${s.q ? (6 - s.q) * 20 : 0}%"></i><b style="left:${(6 - goal) * 20}%" title="Goal line"></b></div>
+    <div class="st">${st}</div><div class="tn">Goal: ${Q_TEXT[goal]}</div></div>`;
 }
 
-function renderLive({ goals, data, pacing, payout, lb, missing }) {
-  const { days, store: sg, quality: q, punchMin } = goals;
+function renderLive({ src, goals, data, pacing, payout, lb, missing }) {
+  const { days, store: sg, quality: q, punchMin, posted } = goals;
   const actual = k => pacing && pacing[k] ? pacing[k].actual : data.store[k];
   const target = k => up(pacing && pacing[k] ? pacing[k].target : sg[k].working);   // 125% working goal
   const floor = k => up(sg[k].official);   // 100% of the official goal
@@ -391,10 +462,10 @@ function renderLive({ goals, data, pacing, payout, lb, missing }) {
     { label: 'VAF per Box', actual: vaf, goal: q.vaf, stretch: q.vaf * STRETCH, kind: 'rate$', key: 's.vaf' },
     { label: 'Accessory GP', actual: payout.acc, goal: Math.ceil(sg.acc.official), stretch: up(sg.acc.working), kind: '$', key: 's.acc' },
     units('New BAN', 'ban'),
-    { label: '📱 Social Media', actual: data.store.social, goal: socialGoal, note: `${SOCIAL_GOAL} posts per rep`, extra: 'social', key: 's.social' }
+    { label: 'Social Media', actual: data.store.social, goal: socialGoal, note: `${SOCIAL_GOAL} posts per rep`, extra: 'social', key: 's.social' }
   ];
 
-  const reps = data.reps.map(r => ({ ...r, score: score(r) })).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+  const reps = data.reps.map(r => ({ ...r, score: posted ? score(r) : null, units: r.val.voice + r.val.bts + r.val.hsi })).sort((a, b) => (posted ? b.score - a.score : b.units - a.units) || a.name.localeCompare(b.name));
 
   // CS Nation rank and quintile. The store quintile falls back to the Payout Tracker cell if the leaderboard tab has none.
   const noLb = { rank: null, outOf: null, q: null };
@@ -404,17 +475,17 @@ function renderLive({ goals, data, pacing, payout, lb, missing }) {
   // Snapshot of everything on screen, to show what moved since the last update. Skipped when a tab failed to load,
   // so a half-loaded refresh never counts as a change.
   const QKEYS = ['csat', 'p360', 'premium', 'vaf', 'apk', 'gph'];
-  NOW = {};
+  NOW = {}; arrows = !!src.live;
   const put = (k, v) => { if (v !== null && v !== undefined && !isNaN(v)) NOW[k] = r2(v); };
   ['voice', 'bts', 'hsi', 'ban'].forEach(k => put('s.' + k, actual(k)));
   put('s.social', data.store.social); put('s.vaf', vaf); put('s.acc', payout.acc);
   QKEYS.forEach(k => put('s.q.' + k, k === 'vaf' ? vaf : data.store[k]));
-  put('s.lb.rank', storeLb.rank); put('s.lb.q', storeLb.q);
+  put('s.punch', data.store.punch); put('s.lb.rank', storeLb.rank); put('s.lb.q', storeLb.q);
   reps.forEach(r => {
     ['voice', 'bts', 'hsi', 'ban', 'social', ...QKEYS].forEach(k => put(`r.${r.name}.${k}`, r.val[k]));
-    put(`r.${r.name}.score`, r.score); put(`r.${r.name}.lb.rank`, repLb(r).rank); put(`r.${r.name}.lb.q`, repLb(r).q);
+    put(`r.${r.name}.score`, r.score); put(`r.${r.name}.punch`, r.punch); put(`r.${r.name}.lb.rank`, repLb(r).rank); put(`r.${r.name}.lb.q`, repLb(r).q);
   });
-  if (!(missing && missing.length)) trackChanges(NOW);
+  if (src.live && !(missing && missing.length)) trackChanges(NOW);
   tiles.push({ cs: storeLb });
 
   // Rep goals are the sheet's 125% working goals, always rounded up. Trend is the % of that goal.
@@ -424,8 +495,8 @@ function renderLive({ goals, data, pacing, payout, lb, missing }) {
   const tierG = p => p >= 100 - 1e-6 ? 'cg' : p >= 100 / STRETCH - 1e-6 ? 'cy' : 'cr';
   const trendLine = (v, p, cls) => p === null || v < 0 ? '' : `<span class="trend ${cls}">${Math.floor(p + 1e-6)}% trend</span>`;
   const volCell = (r, k) => {
-    const v = r.val[k], p = trendOf(v, goalOf(r.goal[k]), days), d = r.det[k], cls = p === null ? 'cm' : tierG(p);
-    return `<td><span class="v ${cls}">${show(v)}</span> <span class="of">/ ${goalOf(r.goal[k])}</span>${dlt(`r.${r.name}.${k}`)}${trendLine(v, p, cls)}${d && d.official ? '<span class="det">CSBI official</span>' : d && d.deact ? `<span class="det">sold ${d.sold} · deacts ${show(d.deact)}</span>` : ''}</td>`;
+    const v = r.val[k], p = trendOf(v, goalOf(r.goal[k]), days), d = r.det[k], cls = p === null ? '' : tierG(p);
+    return `<td><span class="v ${cls}">${show(v)}</span> ${r.goal[k] > 0 ? `<span class="of">/ ${goalOf(r.goal[k])}</span>` : ''}${dlt(`r.${r.name}.${k}`)}${trendLine(v, p, cls)}${d && d.official ? '<span class="det">CSBI official</span>' : d && d.deact ? `<span class="det">sold ${d.sold} · deacts ${show(d.deact)}</span>` : ''}</td>`;
   };
   const socialCell = r => {
     const v = r.val.social; if (v === null) return '<td class="cm">—</td>';
@@ -433,48 +504,52 @@ function renderLive({ goals, data, pacing, payout, lb, missing }) {
     return `<td><span class="v ${cls}">${v}</span> <span class="of">/ ${SOCIAL_GOAL}</span>${dlt(`r.${r.name}.social`)}${v >= SOCIAL_GOAL ? ' ✓' : trendLine(v, p, cls)}</td>`;
   };
   const QUAL = [['csat','CSAT',''],['p360','P360','%'],['premium','Premium','%'],['vaf','VAF','$'],['apk','APK',''],['gph','GP / Hr','$']];
-  const qualCell = (v, g, kind, key) => `<td class="${v === null ? 'cm' : v >= g ? 'cg' : 'cr'}">${show(v, kind)}${v === null ? '' : dlt(key, kind)}</td>`;
+  const qualCell = (v, g, kind, key) => `<td class="${v === null ? 'cm' : !(g > 0) ? '' : v >= g ? 'cg' : 'cr'}">${show(v, kind)}${v === null ? '' : dlt(key, kind)}</td>`;
   // CS Nation rank and quintile for one rep (or the store row): "#12" with the quintile underneath
-  const lbCell = (x, key) => {
+  const lbCell = (x, key, goal) => {
     if (x.rank === null && x.q === null) return '<td class="cm">—</td>';
-    return `<td><span class="v ${qTone(x.q)}">${x.rank ? '#' + x.rank.toLocaleString('en-US') : '—'}</span>${x.rank ? dlt(key + '.rank', '', true) : ''}<span class="det">${x.q ? 'Quintile ' + x.q + dlt(key + '.q', '', true) : ''}${x.outOf ? (x.q ? ' · ' : '') + 'of ' + x.outOf.toLocaleString('en-US') : ''}${x.nh ? ' · NH' : ''}</span></td>`;
+    return `<td><span class="v ${qTone(x.q, goal)}">${x.rank ? '#' + x.rank.toLocaleString('en-US') : '—'}</span>${x.rank ? dlt(key + '.rank', '', true) : ''}<span class="det">${x.q ? 'Quintile ' + x.q + dlt(key + '.q', '', true) : ''}${x.outOf ? (x.q ? ' · ' : '') + 'of ' + x.outOf.toLocaleString('en-US') : ''}${x.nh ? ' · NH' : ''}</span></td>`;
   };
+  // Perfect Punch: green at the qualifier or better
+  const punchCell = (v, key) => v === null ? '<td class="cm of">Not entered</td>' : `<td><span class="v ${v >= punchMin ? 'cg' : 'cr'}">${r1(v)}%</span>${dlt(key, '%')}</td>`;
   // Units each rep still needs to reach their goal (125%)
   const CORE = [['voice','Voice'],['bts','BTS'],['hsi','HSI']];
   const atFloor = r => CORE.every(([k]) => r.val[k] >= floorOf(r.goal[k]));
   const atGoal = r => CORE.every(([k]) => r.val[k] >= goalOf(r.goal[k]));
   const needCell = r => {
-    const punch = r.punch !== null && r.punch < punchMin ? `<span class="det cr">Punch ${r1(r.punch)}% (need ${punchMin}%)</span>` : '';
+    if (!posted) return `<td class="l cm">Rep goals not set yet</td>`;
     const left = CORE.map(([k, l]) => [goalOf(r.goal[k]) - r.val[k], l]).filter(([n]) => n > 0);
-    if (left.length) return `<td class="l pay">${left.map(([n, l]) => `${r1(n)} ${l}`).join(' · ')}${atFloor(r) ? '<span class="det cg">✓ 100% floor reached</span>' : ''}${punch}</td>`;
-    return `<td class="l pay cg">★ 125% on all three${punch}</td>`;
+    if (left.length) return `<td class="l pay">${left.map(([n, l]) => `${r1(n)} ${l}`).join(' · ')}${atFloor(r) ? '<span class="det cg">✓ 100% floor reached</span>' : ''}</td>`;
+    return `<td class="l pay cg">★ 125% on all three</td>`;
   };
 
-  let h = `<section class="tiles">${tiles.map(t => t.cs ? csTile(t.cs) : tile(t, days)).join('')}</section>`;
+  let h = `<section class="tiles">${tiles.map(t => t.cs ? csTile(t.cs, src.qGoal) : tile(t, days)).join('')}</section>`;
 
-  if (reps.length && reps.every(r => DEC_TEAMS[r.name])) {
+  if (posted && reps.length && reps.every(r => TEAMS[r.name])) {
     const teams = {};
-    reps.forEach(r => (teams[DEC_TEAMS[r.name]] = teams[DEC_TEAMS[r.name]] || []).push(r));
+    reps.forEach(r => (teams[TEAMS[r.name]] = teams[TEAMS[r.name]] || []).push(r));
     const list = Object.entries(teams).map(([t, m]) => ({ t, avg: m.reduce((n, r) => n + r.score, 0) / m.length, social: m.reduce((n, r) => n + (r.val.social || 0), 0), size: m.length })).sort((a, b) => b.avg - a.avg);
-    h += `<section class="teams">${list.map((x, i) => `<div class="team ${i ? '' : 'first'}"><div class="tl">${i ? '#' + (i + 1) : '👑 Leading'} · ${esc(TEAM_NAMES[x.t] || x.t)}</div><div class="ts">${x.avg.toFixed(1)}% <span class="of">avg score · ${x.social} / ${x.size * SOCIAL_GOAL} social</span></div></div>`).join('')}</section>`;
+    h += `<section class="teams">${list.map((x, i) => `<div class="team ${i ? '' : 'first'}"><div class="tl">${i ? '#' + (i + 1) : 'Leading'} · ${esc(x.t)}</div><div class="ts">${x.avg.toFixed(1)}% <span class="of">avg score · ${x.social} / ${x.size * SOCIAL_GOAL} social</span></div></div>`).join('')}</section>`;
   }
 
-  h += `<section class="card grow" id="c-ind">${head('Individual Leaderboard', 'c-ind', 'Net of deacts · Goals are 125% · Score counts each category up to 125% · Trending: green on pace for goal · gold on pace for 100% · red under 100%')}<div class="tw"><table>
-    <thead><tr><th>#</th><th class="l">Name</th><th>MTD<br>Score</th><th class="hs">🏆 CS Nation<br>Rank · Quintile</th><th>Voice</th><th>BTS</th><th>HSI</th><th>New BAN</th><th class="hs">📱 Social</th>${QUAL.map(([k, l, u]) => `<th>${l}<br>${show(q[k], u)}</th>`).join('')}<th class="l">Still needed for 125%</th></tr></thead><tbody>`;
+  h += `<section class="card grow" id="c-ind">${head('Individual Leaderboard', 'c-ind', !posted ? 'Net of deacts · Ranked by voice + BTS + HSI until rep goals are set' : 'Net of deacts · Goals are 125% · Score counts each category up to 125% · Trending: green on pace for goal · gold on pace for 100% · red under 100%')}<div class="tw"><table>
+    <thead><tr><th>#</th><th class="l">Name</th><th>MTD<br>Score</th><th class="hs">CS Nation<br>Rank · Quintile</th><th class="hs">Perfect Punch<br>${punchMin}%</th><th>Voice</th><th>BTS</th><th>HSI</th><th>New BAN</th><th class="hs">Social</th>${QUAL.map(([k, l, u]) => `<th>${l}<br>${show(q[k], u)}</th>`).join('')}<th class="l">Still needed for 125%</th></tr></thead><tbody>`;
+  const ranked = r => posted || r.units > 0;   // no medals before the first sale
   reps.forEach((r, i) => {
-    h += `<tr><td>${rbadge(i)}</td><td class="l name">${esc(r.name)}</td><td><span class="pill">${r.score.toFixed(1)}%</span>${dlt(`r.${r.name}.score`, '%', false, true)}</td>${lbCell(repLb(r), `r.${r.name}.lb`)}${['voice','bts','hsi','ban'].map(k => volCell(r, k)).join('')}${socialCell(r)}${QUAL.map(([k, , u]) => qualCell(r.val[k], r.goal[k], u, `r.${r.name}.${k}`)).join('')}${needCell(r)}</tr>`;
+    h += `<tr${i || !ranked(r) ? '' : ' class="lead"'}><td>${ranked(r) ? rbadge(i) : '<span class="cm">—</span>'}</td><td class="l name">${esc(r.name)}</td><td>${posted ? `<span class="sc">${r.score.toFixed(1)}%</span>${dlt(`r.${r.name}.score`, '%')}<span class="sbar"><i style="width:${Math.max(0, Math.min(100, r.score / STRETCH))}%"></i></span>` : '<span class="cm">—</span>'}</td>${lbCell(repLb(r), `r.${r.name}.lb`)}${punchCell(r.punch, `r.${r.name}.punch`)}${['voice','bts','hsi','ban'].map(k => volCell(r, k)).join('')}${socialCell(r)}${QUAL.map(([k, , u]) => qualCell(r.val[k], r.goal[k], u, `r.${r.name}.${k}`)).join('')}${needCell(r)}</tr>`;
   });
   const storeCell = (v, goal, hasStretch = true, tail = '', key = '') => {
     const p = trendOf(v, goal, days);
     return `<td>${show(v)}${tail}${key ? dlt(key) : ''}${trendLine(v, p, hasStretch ? tierG(p) : tierCls(p, false))}</td>`;
   };
-  h += `<tr class="store"><td></td><td class="l">Store</td><td></td>${lbCell(storeLb, 's.lb')}${storeCell(actual('voice'), target('voice'), true, '', 's.voice')}${storeCell(actual('bts'), target('bts'), true, ' <span class="of">incl. HSI</span>', 's.bts')}${storeCell(actual('hsi'), target('hsi'), true, '', 's.hsi')}${storeCell(actual('ban'), target('ban'), true, '', 's.ban')}
-    <td>${show(data.store.social)} <span class="of">/ ${socialGoal}</span>${dlt('s.social')}${trendLine(data.store.social, trendOf(data.store.social, socialGoal, days), tierCls(trendOf(data.store.social, socialGoal, days), false))}</td>${QUAL.map(([k, , u]) => qualCell(k === 'vaf' ? vaf : data.store[k], q[k], u, 's.q.' + k)).join('')}<td class="l">${reps.filter(atGoal).length} of ${reps.length} reps at 125% · ${reps.filter(atFloor).length} at 100%+</td></tr></tbody></table></div></section>`;
-  $('main').innerHTML = h;
+  h += `<tr class="store"><td></td><td class="l">Store</td><td></td>${lbCell(storeLb, 's.lb', src.qGoal)}${punchCell(data.store.punch, 's.punch')}${storeCell(actual('voice'), target('voice'), true, '', 's.voice')}${storeCell(actual('bts'), target('bts'), true, ' <span class="of">incl. HSI</span>', 's.bts')}${storeCell(actual('hsi'), target('hsi'), true, '', 's.hsi')}${storeCell(actual('ban'), target('ban'), true, '', 's.ban')}
+    <td>${show(data.store.social)} <span class="of">/ ${socialGoal}</span>${dlt('s.social')}${trendLine(data.store.social, trendOf(data.store.social, socialGoal, days), tierCls(trendOf(data.store.social, socialGoal, days), false))}</td>${QUAL.map(([k, , u]) => qualCell(k === 'vaf' ? vaf : data.store[k], q[k], u, 's.q.' + k)).join('')}<td class="l">${posted ? `${reps.filter(atGoal).length} of ${reps.length} reps at 125% · ${reps.filter(atFloor).length} at 100%+` : ''}</td></tr></tbody></table></div></section>`;
+  $('s-board').innerHTML = h;
 
+  $('month-bar').style.width = Math.min(100, days.gone / days.total * 100) + '%';
   $('days').textContent = `Selling day ${days.gone} of ${days.total} · ${days.left} left`;
-  $('sub').innerHTML = `December: strive for <b>125%</b> · never fall below <b>100%</b> · finish <b>1st or 2nd quintile</b>${storeLb.q ? ` · now: <b>quintile ${storeLb.q}</b>` : ''}`;
-  $('chg').textContent = snap.at ? `▲▼ each number's last change · latest update seen ${when(snap.at)}` : 'Change arrows start after the next update';
+  $('sub').innerHTML = `${src.name}: strive for <b>125%</b> · never fall below <b>100%</b> · finish <b>${Q_TEXT[src.qGoal]}</b>${sg.voice.working > 0 ? '' : ' · goals not posted yet'}${storeLb.q ? ` · now: <b>quintile ${storeLb.q}</b>` : ''}`;
+  $('chg').textContent = !src.live ? '' : snap.at ? `▲▼ each number's last change · latest update seen ${when(snap.at)}` : 'Change arrows start after the next update';
 }
 
 /* ===== ARCHIVED MONTHS (June - November layout) ===== */
@@ -544,38 +619,173 @@ function renderArchive({ metrics, reps, storeRow, total }) {
   }).sort((a, b) => b.avg - a.avg);
   if (list.length) {
     h += `<section class="card" id="c-teams">${head('Team Standings & Breakdown (% to target)', 'c-teams')}<table><thead><tr><th class="l">Team</th><th>Overall</th>${metrics.map(m => `<th>${m.key}</th>`).join('')}</tr></thead><tbody>${list.map((x, i) =>
-      `<tr><td class="l name">${i ? '' : '👑 '}${esc(TEAM_NAMES[x.t] || x.t)}</td><td><span class="pill">${x.avg.toFixed(1)}%</span></td>${metrics.map(m => `<td class="${colorCls(x.by[m.key])}">${x.by[m.key].toFixed(1)}%</td>`).join('')}</tr>`).join('')}</tbody></table></section>`;
+      `<tr><td class="l name">${i ? '' : ''}${esc(x.t)}</td><td><span class="pill">${x.avg.toFixed(1)}%</span></td>${metrics.map(m => `<td class="${colorCls(x.by[m.key])}">${x.by[m.key].toFixed(1)}%</td>`).join('')}</tr>`).join('')}</tbody></table></section>`;
   }
   h += `<section class="card" id="c-ind">${head('Individual Leaderboard', 'c-ind')}<div class="tw"><table><thead><tr><th>#</th><th class="l">Name</th><th>Composite</th>${metrics.map(m => `<th>${m.key}</th>`).join('')}<th class="l">Focus Area</th><th>Gap</th></tr></thead><tbody>${reps.map((r, i) =>
     `<tr><td>${rbadge(i)}</td><td class="l name">${esc(r.name)}</td><td><span class="pill">${r.composite.toFixed(1)}%</span></td>${metrics.map(m => `<td><span class="v ${colorCls(r.data[m.key] / m.goal * 100)}">${unit(r.data[m.key], m.unit)}</span><span class="det">/ ${unit(m.goal, m.unit)}</span></td>`).join('')}<td class="l cr">${r.focus}</td><td class="cr">${r.gap > 0 ? '−' + r.gap.toFixed(1) : 'On track'}</td></tr>`).join('')}</tbody></table></div></section>`;
-  $('main').innerHTML = h;
+  $('s-board').innerHTML = h;
   $('days').textContent = ''; $('chg').textContent = '';
   $('sub').innerHTML = 'Final results';
 }
 
+/* ===== EXTRA SCREENS: today's sales and accolades ===== */
+let extra = { today: null, acc: null };
+const UNITS = [['voice', 'Voice'], ['bts', 'BTS'], ['hsi', 'HSI'], ['ban', 'New BAN']];
+function renderToday(t) {
+  if (!t) return '';
+  const g = x => x > 0 ? r1(x) : null;
+  const reps = t.reps.filter(r => !/^austin$/i.test(r.name) || r.total + r.v.ban > 0).sort((a, b) => b.total - a.total || b.v.ban - a.v.ban || a.name.localeCompare(b.name));
+  return `<div class="sh"><h2>Today's sales</h2><p>${esc(t.label)}${t.label ? ' · ' : ''}As logged by reps, before deacts</p></div>
+    <section class="big">${UNITS.map(([k, l]) => `<div class="tile"><div class="tl">${l}</div><div class="tv"><span class="${g(t.store.g[k]) && t.store.v[k] >= t.store.g[k] ? 'cg' : ''}">${show(t.store.v[k])}</span>${g(t.store.g[k]) ? ` <small>of ${g(t.store.g[k])}</small>` : ''}</div></div>`).join('')}</section>
+    <section class="card grow" id="c-today"><table><thead><tr><th class="l">Rep</th>${UNITS.map(([, l]) => `<th>${l}</th>`).join('')}<th>Logged today</th></tr></thead><tbody>${reps.map(r =>
+      `<tr><td class="l name">${esc(r.name)}</td>${UNITS.map(([k]) => `<td><span class="v ${!r.v[k] ? 'z' : g(r.g[k]) && r.v[k] >= r.g[k] ? 'cg' : ''}">${show(r.v[k])}</span>${g(r.g[k]) ? ` <span class="of">/ ${g(r.g[k])}</span>` : ''}</td>`).join('')}<td class="in ${r.in || r.total ? 'cg' : 'cm'}">${r.in || r.total ? '✓ Yes' : 'Not yet'}</td></tr>`).join('')}</tbody></table></section>`;
+}
+// Who leads each category. Ties share the card; a 4-way tie or more isn't a leader.
+function leaders({ data, lb }) {
+  const out = [], top = (head, get, fmt, low) => {
+    const list = data.reps.map(r => [r.name, get(r)]).filter(([, v]) => v !== null && v !== undefined && v > 0); if (!list.length) return;
+    const best = list.reduce((m, [, v]) => low ? Math.min(m, v) : Math.max(m, v), low ? Infinity : -Infinity), who = list.filter(([, v]) => v === best).map(([n]) => n);
+    if (who.length > 3) return;
+    const name = who.join(' & '), same = out.find(x => x.name === name);   // one card per person, listing everything they lead
+    if (same) { same.heads.push(head); same.detail += ' · ' + fmt(best); } else out.push({ heads: [head], name, detail: fmt(best) });
+  };
+  top('Voice', r => r.val.voice, v => `${r1(v)} net voice`); top('BTS', r => r.val.bts, v => `${r1(v)} net BTS`); top('HSI', r => r.val.hsi, v => `${r1(v)} net HSI`);
+  top('New BAN', r => r.val.ban, v => `${r1(v)} new BANs`); top('CSAT', r => r.val.csat, v => `${r1(v)} CSAT`); top('P360', r => r.val.p360, v => `${r1(v)}% attach`);
+  top('VAF', r => r.val.vaf, v => `${money(v, 2)} per box`);
+  out.forEach(x => { const h = x.heads; x.head = 'Leading ' + (h.length > 1 ? h.slice(0, -1).join(', ') + ' & ' + h[h.length - 1] : h[0]); });
+  const q = data.reps.filter(r => lb.reps[r.name] && lb.reps[r.name].q === 1).map(r => r.name); if (q.length) out.unshift({ head: 'In the 1st quintile', name: q.join(' & '), detail: 'CS Nation leaderboard' });
+  return out;
+}
+const sold = res => res.data.reps.some(r => r.val.voice > 0 || r.val.bts > 0 || r.val.hsi > 0);
+function renderAccolades(typed, res, prev) {
+  const from = sold(res) ? res : prev, auto = from ? leaders(from) : [];
+  const hi = (typed || []).filter(x => !x.note).slice(0, 8), notes = (typed || []).filter(x => x.note).slice(0, 3);
+  const cards = [...hi.map(x => ({ ...x, hi: true })), ...auto].slice(0, 8);
+  if (!cards.length && !notes.length) return '';
+  const card = x => `<div class="${x.hi ? 'hi' : ''}"><h3>${esc(x.head)}</h3><b class="${x.name.length > 13 ? 'sm' : ''}">${esc(x.name)}</b>${x.detail ? `<p>${esc(x.detail)}</p>` : ''}</div>`;
+  return `<div class="sh"><h2>Accolades</h2><p>${auto.length ? (from === res ? `${res.src.name} leaders so far` : `${from.src.name} leaders · finals still coming in`) : ''}</p></div>
+    ${cards.length ? `<section class="acc" style="--c:${cards.length < 4 ? cards.length : Math.ceil(cards.length / 2)}">${cards.map(card).join('')}</section>` : ''}
+    ${notes.length ? `<section class="notes">${notes.map(x => `<p><b>${esc(x.head || x.name)}</b>${x.detail ? ' · ' + esc(x.detail) : ''}</p>`).join('')}</section>` : ''}`;
+}
+
+/* ===== ROTATION =====
+   Seconds on each screen. Empty screens are skipped. Keys: arrows change screen, space pauses, W shows a sample win. */
+const ROTATION = [['s-board', 45], ['s-today', 25], ['s-accolades', 20]];
+const WIN_SECONDS = 12;
+let onScreen = 's-board', rotTimer = null, paused = false, prevMonth = null;
+const filled = () => ROTATION.filter(([id]) => $(id).innerHTML.trim());
+function showScreen(id) {
+  if (!$(id).innerHTML.trim()) id = 's-board';
+  onScreen = id;
+  ROTATION.forEach(([s]) => $(s).classList.toggle('on', s === id));
+  const list = filled();
+  $('dots').innerHTML = list.length > 1 ? list.map(([s]) => `<i class="${s === id ? 'on' : ''}"></i>`).join('') : '';
+  clearTimeout(rotTimer); rotTimer = null;
+  if (!paused && list.length > 1) rotTimer = setTimeout(() => step(1), ROTATION.find(([s]) => s === id)[1] * 1000);
+}
+function step(n) {
+  if (winsOpen || (document.fullscreenElement && document.fullscreenElement !== document.documentElement)) return showScreen(onScreen);   // hold while an alert or a full-screen card is up
+  const ids = filled().map(([id]) => id); if (ids.length) showScreen(ids[(ids.indexOf(onScreen) + n + ids.length) % ids.length]);
+}
+async function renderExtras(res) {
+  if (res.today) extra.today = res.today;
+  if (res.acc) extra.acc = res.acc;
+  if (!sold(res) && !prevMonth) {   // nothing sold yet this month: show last month's leaders
+    const src = MONTHS.find(m => m.tabs && !m.live);
+    if (src) try { prevMonth = await loadLive(src); } catch (e) { console.warn('Last month leaders', e); }
+  }
+  if (curSrc !== res.src) return;
+  $('s-today').innerHTML = renderToday(extra.today);
+  $('s-accolades').innerHTML = renderAccolades(extra.acc, res, prevMonth);
+  if (!filled().some(([id]) => id === onScreen) || !rotTimer) showScreen(onScreen);
+  else { const list = filled(); $('dots').innerHTML = list.length > 1 ? list.map(([s]) => `<i class="${s === onScreen ? 'on' : ''}"></i>`).join('') : ''; }
+}
+
+/* ===== WIN ALERTS =====
+   Compares each refresh with the last one this screen saw. Fires once per win; the first load only records where things stand. */
+const WIN_KEY = LIVE.snapKey + '_wins';
+let winsOpen = false, winTimer = null; const winQueue = [];
+function findWins(res) {
+  let old = null; try { old = JSON.parse(localStorage.getItem(WIN_KEY)); } catch (e) {}
+  const { data, lb, goals, pacing, today } = res, now = { n: {}, g: {}, best: { ...(old && old.best) }, fired: { ...(old && old.fired) }, day: today ? today.label : old && old.day, t: {} }, wins = [];
+  const win = (id, name, head, detail) => { if (!now.fired[id]) { now.fired[id] = 1; wins.push({ name, head, detail }); } };
+  // Goal lines only count when the goal itself hasn't just changed
+  const goal = (key, name, v, official, working, what) => {
+    if (v === null || v === undefined) return;
+    now.n[key] = v; now.g[key] = working;
+    if (!old || !(working > 0) || old.g[key] !== working || old.n[key] === undefined) return;
+    if (old.n[key] < working && v >= working) { now.fired[key + '.100'] = 1; win(key + '.125', name, `125% of ${what}!`, `${r1(v)} net this month`); }
+    else if (old.n[key] < official && v >= official) win(key + '.100', name, `100% of ${what}!`, `${r1(v)} net this month`);
+  };
+  data.reps.forEach(r => [['voice', 'Voice goal'], ['bts', 'BTS goal'], ['hsi', 'HSI goal']].forEach(([k, l]) => goal(`${r.name}.${k}`, r.name, r.val[k], up(r.goal[k] / STRETCH), up(r.goal[k]), l)));
+  if (pacing) [['voice', 'the store Voice goal'], ['bts', 'the store BTS + HSI goal'], ['hsi', 'the store HSI goal'], ['ban', 'the store New BAN goal']].forEach(([k, l]) => pacing[k] && goal('store.' + k, 'Greenwood', pacing[k].actual, up(goals.store[k].official), up(pacing[k].target), l));
+  // New best CS Nation rank this month
+  const rank = (key, name, x) => { if (!x || !x.rank) return; const b = now.best[key]; if (!b || x.rank < b) { now.best[key] = x.rank; if (old && b) wins.push({ name, head: `New best rank: #${x.rank.toLocaleString('en-US')}`, detail: `CS Nation leaderboard · was #${b.toLocaleString('en-US')}` }); } };
+  rank('store', 'Greenwood', lb.store); data.reps.forEach(r => rank(r.name + ((lb.reps[r.name] || {}).nh ? '.nh' : ''), r.name, lb.reps[r.name]));
+  // Sales just logged on today's board
+  if (today) today.reps.forEach(r => {
+    now.t[r.name] = r.v; const was = old && old.day === today.label ? old.t[r.name] : null; if (!was) return;
+    const add = UNITS.slice(0, 3).map(([k, l]) => [r.v[k] - (was[k] || 0), l]).filter(([n]) => n > 0);
+    if (add.length) wins.push({ name: r.name, head: add.map(([n, l]) => `+${r1(n)} ${l}`).join(' · '), detail: `Just logged · ${r1(r.total)} today` });
+  }); else if (old) now.t = old.t;
+  // A tab that didn't load keeps its last known numbers
+  if (old) { now.n = { ...old.n, ...now.n }; now.g = { ...old.g, ...now.g }; }
+  try { localStorage.setItem(WIN_KEY, JSON.stringify(now)); } catch (e) {}
+  return wins;
+}
+function playWins(list) {
+  winQueue.push(...list); winQueue.splice(6);   // never more than 6 in a row
+  if (!winsOpen) nextWin();
+}
+function nextWin() {
+  clearTimeout(winTimer);
+  const w = winQueue.shift(), el = $('win');
+  if (!w) { winsOpen = false; el.classList.remove('on'); el.innerHTML = ''; showScreen(onScreen); return; }
+  winsOpen = true; clearTimeout(rotTimer);
+  const colors = ['#ff2e93', '#a6db5c', '#3be39a', '#ffffff'];
+  el.innerHTML = Array.from({ length: 22 }, (_, i) => `<i style="left:${(i * 41) % 100}%;background:${colors[i % 4]};animation-duration:${5 + (i % 5)}s;animation-delay:-${(i * 3) % 9}s"></i>`).join('') +
+    `<img src="brand/greenwood-badge.webp" alt="" style="height:32rem">` + `<h2>${esc(w.name)}</h2><h3>${esc(w.head)}</h3><p>${esc(w.detail || '')}</p>`;
+  el.classList.add('on');
+  clearTimeout(winTimer); winTimer = setTimeout(nextWin, WIN_SECONDS * 1000);
+}
+document.addEventListener('keydown', e => {
+  if (/^(SELECT|INPUT)$/.test(e.target.tagName) || !curSrc || !curSrc.live) return;
+  if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1);
+  else if (e.key === ' ') { e.preventDefault(); paused = !paused; showScreen(onScreen); }
+  else if (/^w$/i.test(e.key) && !winsOpen) playWins([{ name: 'Greenwood', head: 'Sample win alert', detail: 'This is how a win looks on the TV' }]);
+});
+
+// Keep the Chromebook screen awake while the page is showing
+async function stayAwake() { try { if (navigator.wakeLock && document.visibilityState === 'visible') await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', stayAwake);
+const openedOn = new Date().toDateString();
+
 /* ===== PAGE ===== */
 let curSrc = null, seq = 0;
 function applyTheme(src) {
-  document.body.classList.toggle('holiday', !!src.live);
-  document.body.classList.toggle('archive', !src.live);
-  $('theme-toggle').style.display = src.live ? 'none' : '';
-  $('title').innerHTML = `${src.live ? '🎄 ' : ''}Greenwood <span class="gr">Sales</span>${src.live ? ' ❄️' : ''}`;
+  document.body.classList.toggle('archive', !src.tabs);
 }
 async function fetchData() {
   const src = MONTHS[$('month-selector').value], mine = ++seq;
   applyTheme(src);
-  if (curSrc !== src) { curSrc = src; $('main').innerHTML = ''; $('days').textContent = ''; $('sub').textContent = ''; $('sync-label').textContent = 'Loading Data...'; }
+  if (curSrc !== src) { curSrc = src; ['s-board', 's-today', 's-accolades'].forEach(id => $(id).innerHTML = ''); extra = { today: null, acc: null }; winQueue.length = 0; if (winsOpen) nextWin(); showScreen('s-board'); $('days').textContent = ''; $('month-bar').style.width = '0'; $('sub').textContent = ''; $('sync-label').textContent = 'Loading Data...'; }
   const tag = $('period-tag'), err = $('err'), warn = $('warn');
   try {
-    const result = src.live ? await loadLive(src) : await loadArchive(src);
+    const result = src.tabs ? await loadLive(src) : await loadArchive(src);
     if (mine !== seq) return;   // a newer month was picked while this one loaded
-    src.live ? renderLive(result) : renderArchive(result);
+    src.tabs ? renderLive(result) : renderArchive(result);
+    if (src.live) {
+      await renderExtras(result);
+      if (mine !== seq) return;
+      if (!(result.missing || []).length) playWins(findWins(result));
+      if (new Date().toDateString() !== openedOn && !winsOpen) return location.reload();   // once a day, pick up page updates
+    }
     err.classList.remove('show');
     const missing = result.missing || [];
     warn.classList.toggle('show', missing.length > 0);
     warn.textContent = missing.length ? `⚠ Couldn't read: ${missing.join(', ')}. Everything else is current.` : '';
     tag.classList.toggle('live', !!src.live);
-    $('sync-label').textContent = src.live ? `Live Sync · Updated ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : 'Archived Data · Static View';
+    $('sync-label').textContent = src.live ? `Live Sync · Updated ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : src.tabs ? 'Past month · Finals still coming in' : 'Archived Data · Static View';
   } catch (e) {
     if (mine !== seq) return;
     console.error(e);
@@ -588,7 +798,7 @@ function toggleTheme() {
   const h = document.documentElement, t = h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
   h.setAttribute('data-theme', t);
   try { localStorage.setItem('ec_theme', t); } catch (e) {}
-  $('theme-toggle').textContent = t === 'dark' ? '☀️ Light' : '🌙 Dark';
+  $('theme-toggle').textContent = t === 'dark' ? 'Light' : 'Dark';
 }
 function fs(id) {
   const el = $(id); if (!el) return;
@@ -598,13 +808,13 @@ function fs(id) {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  try { if (localStorage.getItem('ec_theme') === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); $('theme-toggle').textContent = '☀️ Light'; } } catch (e) {}
-  // light snowfall: few flakes, transform-only, so the TV player isn't strained
-  $('snow').innerHTML = Array.from({ length: 28 }, (_, i) => { const s = 2 + (i % 4); return `<i style="left:${(i * 37) % 100}%;width:${s}px;height:${s}px;opacity:${.25 + (i % 3) * .12};animation-duration:${14 + (i % 7) * 3}s;animation-delay:-${(i * 5) % 23}s"></i>`; }).join('');
+  try { if (localStorage.getItem('ec_theme') === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); $('theme-toggle').textContent = 'Light'; } } catch (e) {}
   $('month-selector').innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m.label}</option>`).join('');
+  stayAwake();
   fetchData();
-  setInterval(fetchData, 300000);
+  setInterval(fetchData, 120000);
 });
 </script>
+<div class="win" id="win" role="status" aria-live="polite"></div>
 </body>
 </html>
