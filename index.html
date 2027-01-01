@@ -112,6 +112,7 @@ tr.lead td{background:var(--surf)}
 .ready{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:3fr 2fr;gap:.9rem}
 #c-ready{min-height:0;display:flex}#c-ready table{flex:1;height:100%}
 #c-ready th{font-size:1.15rem}#c-ready .name{font-size:1.9rem}#c-ready .in{font-size:1.6rem;font-weight:700}
+#c-ready .mg{color:var(--mag)}
 .side{display:grid;grid-template-rows:1fr 1fr;gap:.9rem;min-height:0}.side .tile{display:flex;flex-direction:column;justify-content:center;padding-left:2rem}
 .side .tl{font-size:1.8rem}.side .tv{font-size:5.8rem;line-height:1.1}.side .tv small{font-size:1.9rem}.side p{font-size:1.4rem;color:var(--muted)}
 .acc{flex:1 1 auto;min-height:0;display:flex;flex-wrap:wrap;gap:.9rem}
@@ -383,7 +384,7 @@ function readReady(rows) {
   const di = rows.findIndex((r, i) => i > oi && /of \d+/.test(r[2] || '')), last = rows.slice(di + 1).find(r => r[0] && /\d/.test(r[1] || ''));   // reads "none yet" or the log's column titles before the first email
   if (di < 0) throw new Error('Pre-Connect count row not found');
   const names = new Set(['Dominique', 'U-Sun', 'Clove', 'Alani', 'Yakira', 'Nicole', 'Kaleigh', 'Alex', 'Austin']);
-  const reps = rows.slice(oi + 1, di).filter(r => names.has(r[0])).map(r => ({ name: r[0], done: /^done$/i.test(r[1] || '') }));
+  const reps = rows.slice(oi + 1, di).filter(r => names.has(r[0])).map(r => ({ name: r[0], done: /^done$/i.test(r[1] || ''), on: /^true$/i.test(r[2] || '') }));
   if (!reps.length) throw new Error('Readiness names not found');
   return last ? { obs: num(rows[oi][1]) || 0, goal: num((rows[oi][2] || '').replace(/\D/g, '')) || 3, reps } : null;
 }
@@ -657,15 +658,16 @@ function renderToday(t) {
     <section class="card grow" id="c-today"><table><thead><tr><th class="l">Rep</th>${UNITS.map(([, l]) => `<th>${l}</th>`).join('')}<th>Logged today</th></tr></thead><tbody>${reps.map(r =>
       `<tr><td class="l name">${esc(r.name)}</td>${UNITS.map(([k]) => `<td><span class="v ${!r.v[k] ? 'z' : g(r.g[k]) && r.v[k] >= r.g[k] ? 'cg' : ''}">${show(r.v[k])}</span>${g(r.g[k]) ? ` <span class="of">/ ${g(r.g[k])}</span>` : ''}</td>`).join('')}<td class="in ${r.in || r.total ? 'cg' : 'cm'}">${r.in || r.total ? '✓ Yes' : 'Not yet'}</td></tr>`).join('')}</tbody></table></section>`;
 }
-// Everyone is listed until the schedule is connected, so a blank reads "Not yet" rather than calling out someone who may be off.
+// Lists who is ticked as on today, plus anyone else who did a Pre-Connect. With nobody ticked it lists everyone, and a blank reads "Not yet" because that person may be off.
 function renderReady(d) {
   if (!d) return '';
-  const done = d.reps.filter(r => r.done).length, reps = [...d.reps].sort((a, b) => b.done - a.done);
+  const set = d.reps.some(r => r.on), list = set ? d.reps.filter(r => r.on || r.done) : d.reps, done = list.filter(r => r.done).length;
+  const reps = [...list].sort((a, b) => b.done - a.done);
   const tile = (l, v, of, note, hit) => `<div class="tile"><div class="tl">${l}</div><div class="tv"><span class="${hit ? 'cg' : ''}">${v}</span> <small>${of}</small></div><p>${note}</p></div>`;
-  return `<div class="sh"><h2>Ready for the floor</h2><p>Pre-Connects are due before the floor</p></div>
+  return `<div class="sh"><h2>Ready for the floor</h2><p>${set ? 'On the schedule today · ' : ''}Pre-Connects are due before the floor</p></div>
     <section class="ready"><div class="card" id="c-ready"><table><thead><tr><th class="l">Rep</th><th>Pre-Connect</th></tr></thead><tbody>${reps.map(r =>
-      `<tr><td class="l name">${esc(r.name)}</td><td class="in ${r.done ? 'cg' : 'cm'}">${r.done ? '✓ Done' : 'Not yet'}</td></tr>`).join('')}</tbody></table></div>
-    <div class="side">${tile('Pre-Connects in', done, 'so far today', 'One per rep before the floor', done === d.reps.length)}${tile('Sales observations', r1(d.obs), `of ${d.goal} today`, 'Counted from Intelocate', d.obs >= d.goal)}</div></section>`;
+      `<tr><td class="l name">${esc(r.name)}</td><td class="in ${r.done ? 'cg' : set ? 'mg' : 'cm'}">${r.done ? '✓ Done' : set ? 'Still needed' : 'Not yet'}</td></tr>`).join('')}</tbody></table></div>
+    <div class="side">${tile('Pre-Connects in', done, set ? `of ${list.length} today` : 'so far today', 'One per rep before the floor', done === list.length)}${tile('Sales observations', r1(d.obs), `of ${d.goal} today`, 'Store goal for the day', d.obs >= d.goal)}</div></section>`;
 }
 // Who leads each category. Ties share the card; a 4-way tie or more isn't a leader.
 function leaders({ data, lb }) {
