@@ -137,9 +137,13 @@ const STRETCH = 1.25;        // strive for 125% of the official goal; 100% is th
 // Team assignments for the live month. Add every rep to turn Team Standings on, e.g. "Alex": "Team Clove"
 const TEAMS = {};
 
-// New month: point the live entry at the new tabs, and change name and snapKey (so last month's numbers don't show as changes).
+// Entries with "tabs" use the current layout; the one marked live is what the TV opens on.
+// New month: add an entry with its tab ids, name and a new snapKey, and take live and snapKey off the old one.
+// qGoal: the store's CS Nation quintile goal for the month.
 const MONTHS = [
-  { label: "December 2026 (Live)", live: true, name: "December", snapKey: "ec_snap_dec_v2",
+  { label: "January 2027 (Live)", live: true, name: "January", snapKey: "ec_snap_jan27_v1", qGoal: 1,
+    tabs: { actuals: 5004, goals: 5003, pacing: 5001, updates: 5002, payout: 5007, leaderboard: 5008 } },
+  { label: "December 2026 (Finals pending)", name: "December", qGoal: 2,
     tabs: { actuals: 4004, goals: 1015228175, pacing: 4001, updates: 4002, payout: 4007, leaderboard: 4008 } },
   { label: "November 2026 (Final)", dataUrl: csv(1104), goalsUrl: csv(1608195320), exclude: ["Visa App Rate", "APK"] },  // never entered for Nov
   { label: "October 2026 (Final)",  dataUrl: csv(1979567923), goalsUrl: csv(1502188895), exclude: ["Visa App Rate"] },
@@ -206,7 +210,8 @@ function trackChanges(now) {
   try { localStorage.setItem(SNAP_KEY, JSON.stringify(snap)); } catch (e) {}
 }
 // How far this number moved the last time it changed (0 = hasn't moved since this screen started watching)
-const dOf = k => snap.p[k] !== undefined && snap.v[k] !== undefined ? r2(snap.v[k] - snap.p[k]) : 0;
+let arrows = true;   // change arrows belong to the live month only
+const dOf = k => arrows && snap.p[k] !== undefined && snap.v[k] !== undefined ? r2(snap.v[k] - snap.p[k]) : 0;
 // Arrow points the way things got better or worse. lowerBetter is for ranks and quintiles (1 is best).
 function dlt(k, kind = '', lowerBetter = false, blk = false) {
   const d = dOf(k); if (!d) return '';
@@ -227,7 +232,7 @@ async function getCSV(url) {
 }
 
 /* ===== LIVE MONTH ===== */
-function readGoals(rows) {
+function readGoals(rows, month) {
   const find = label => rows.find(r => (r[0] || '') === label) || [];
   const store = {};
   [['voice','Postpaid Voice'],['bts','Postpaid BTS'],['hsi','HSI'],['ban','New BAN'],['acc','Accessory GP']].forEach(([k, l]) => {
@@ -238,20 +243,21 @@ function readGoals(rows) {
   const punchMin = pct(find('Perfect Punch Qualifier')[1]) ?? 90;
   const day = re => num((rows.find(r => re.test(r[0] || '')) || [])[1]);   // "Selling days ..." or "Days ..."
   const days = { total: day(/days in month$/i), gone: day(/days elapsed$/i), left: day(/days remaining$/i) };
-  const posted = store.voice.working > 0;   // early in the month the goals can still be blank: show counts, no targets
   const reps = [];
   const start = rows.findIndex(r => r[0] === 'Rep');
+  // Early in the month rep goals can still be blank: show counts, no targets
+  const posted = start > -1 && rows.slice(start + 1).some(r => r[0] && r[0] !== 'Team Total' && num(r[3]) > 0);
   for (let i = start + 1; start > -1 && i < rows.length; i++) {
     const r = rows[i]; if (!r[0] || r[0] === 'Team Total') break;
     if (num(r[3]) > 0 || (!posted && !/manager/i.test(r[1] || ''))) reps.push({ name: r[0], goal: { voice: num(r[3]) ?? 0, bts: num(r[4]) ?? 0, hsi: num(r[5]) ?? 0, ban: num(r[6]) ?? 0 } });
   }
-  if (!reps.length || !days.total || days.gone === null) throw new Error(`Could not read the ${LIVE.name} Goals tab.`);
+  if (!reps.length || !days.total || days.gone === null) throw new Error(`Could not read the ${month} Goals tab.`);
   return { store, quality, punchMin, days, reps, posted };
 }
 
-function readActuals(rows, goals) {
+function readActuals(rows, goals, month) {
   const h = rows[0] || [], col = n => h.indexOf(n);
-  if (col('Voice (Tracker)') < 0) throw new Error(`${LIVE.name} Actuals columns have changed.`);
+  if (col('Voice (Tracker)') < 0) throw new Error(`${month} Actuals columns have changed.`);
   const rowFor = n => rows.find(r => r[0] === n) || [];
   const cell = (r, n) => col(n) > -1 ? r[col(n)] : '';
   const reps = goals.reps.map(g => {
@@ -318,7 +324,7 @@ async function loadLive(src) {
   const [g, a, p, u, pay, lbRes] = await Promise.allSettled([t.goals, t.actuals, t.pacing, t.updates, t.payout, t.leaderboard].map(id => getCSV(csv(id))));
   if (g.status !== 'fulfilled') throw g.reason;
   if (a.status !== 'fulfilled') throw a.reason;
-  const goals = readGoals(g.value), data = readActuals(a.value, goals), missing = [];
+  const goals = readGoals(g.value, src.name), data = readActuals(a.value, goals, src.name), missing = [];
   const attempt = (res, fn, label, fallback) => { try { if (res.status !== 'fulfilled') throw res.reason; return fn(res.value); } catch (e) { console.warn(label, e); missing.push(label); return fallback; } };
   const pacing = attempt(p, readPacing, 'Pacing Tracker', null);
   const social = attempt(u, readSocial, 'Social Media counts', null);
@@ -326,7 +332,7 @@ async function loadLive(src) {
   const lb = attempt(lbRes, readLeaderboard, 'CS Nation leaderboard', { store: { rank: null, outOf: null, q: null }, reps: {} });
   data.reps.forEach(r => r.val.social = social ? (social[r.name] ?? 0) : null);
   data.store.social = social ? data.reps.reduce((n, r) => n + r.val.social, 0) : null;
-  return { goals, data, pacing, payout, lb, missing };
+  return { src, goals, data, pacing, payout, lb, missing };
 }
 
 function score(rep) {
@@ -371,20 +377,21 @@ function tile({ label, actual, goal, stretch = null, kind = '', note = '', extra
     <div class="st">${first}</div><div class="tn">${second || '&nbsp;'}</div></div>`;
 }
 
-// CS Nation leaderboard tile: store rank and quintile. Goal is to finish in the 1st or 2nd quintile.
-const QGOAL = 2;
-const qTone = q => q === null || q === undefined ? 'cm' : q <= QGOAL ? 'cg' : q === QGOAL + 1 ? 'cy' : 'cr';
-function csTile(s) {
-  const tone = qTone(s.q), need = s.q ? s.q - QGOAL : 0;
-  const st = s.q === null ? 'Not entered yet' : need <= 0 ? '<span class="cg">✓ In the goal range</span>' : `${need} quintile${need > 1 ? 's' : ''} from 2nd`;
+// CS Nation leaderboard tile: store rank and quintile. The goal quintile is set per month.
+const QGOAL = 2;   // reps: 1st or 2nd is green
+const Q_TEXT = { 1: '1st quintile', 2: '1st or 2nd quintile' };
+const qTone = (q, goal = QGOAL) => q === null || q === undefined ? 'cm' : q <= goal ? 'cg' : q === goal + 1 ? 'cy' : 'cr';
+function csTile(s, goal) {
+  const tone = qTone(s.q, goal), need = s.q ? s.q - goal : 0;
+  const st = s.q === null ? 'Not entered yet' : need <= 0 ? '<span class="cg">✓ In the goal range</span>' : `${need} quintile${need > 1 ? 's' : ''} from ${goal === 1 ? '1st' : '2nd'}`;
   return `<div class="tile cs"><div class="tl">CS Nation</div>
     <div class="tv"><span class="${tone}">${s.rank ? '#' + s.rank.toLocaleString('en-US') : '—'}</span> <small>${s.outOf ? 'of ' + s.outOf.toLocaleString('en-US') : 'store rank'}</small>${s.rank ? dlt('s.lb.rank', '', true) : ''}</div>
     <div class="tn">${s.q ? 'Quintile ' + s.q : 'Quintile —'}${s.q ? dlt('s.lb.q', '', true) : ''}</div>
-    <div class="bar"><i class="${tone}" style="width:${s.q ? (6 - s.q) * 20 : 0}%"></i><b style="left:${(6 - QGOAL) * 20}%" title="2nd quintile line"></b></div>
-    <div class="st">${st}</div><div class="tn">Goal: 1st or 2nd quintile</div></div>`;
+    <div class="bar"><i class="${tone}" style="width:${s.q ? (6 - s.q) * 20 : 0}%"></i><b style="left:${(6 - goal) * 20}%" title="Goal line"></b></div>
+    <div class="st">${st}</div><div class="tn">Goal: ${Q_TEXT[goal]}</div></div>`;
 }
 
-function renderLive({ goals, data, pacing, payout, lb, missing }) {
+function renderLive({ src, goals, data, pacing, payout, lb, missing }) {
   const { days, store: sg, quality: q, punchMin, posted } = goals;
   const actual = k => pacing && pacing[k] ? pacing[k].actual : data.store[k];
   const target = k => up(pacing && pacing[k] ? pacing[k].target : sg[k].working);   // 125% working goal
@@ -414,7 +421,7 @@ function renderLive({ goals, data, pacing, payout, lb, missing }) {
   // Snapshot of everything on screen, to show what moved since the last update. Skipped when a tab failed to load,
   // so a half-loaded refresh never counts as a change.
   const QKEYS = ['csat', 'p360', 'premium', 'vaf', 'apk', 'gph'];
-  NOW = {};
+  NOW = {}; arrows = !!src.live;
   const put = (k, v) => { if (v !== null && v !== undefined && !isNaN(v)) NOW[k] = r2(v); };
   ['voice', 'bts', 'hsi', 'ban'].forEach(k => put('s.' + k, actual(k)));
   put('s.social', data.store.social); put('s.vaf', vaf); put('s.acc', payout.acc);
@@ -424,7 +431,7 @@ function renderLive({ goals, data, pacing, payout, lb, missing }) {
     ['voice', 'bts', 'hsi', 'ban', 'social', ...QKEYS].forEach(k => put(`r.${r.name}.${k}`, r.val[k]));
     put(`r.${r.name}.score`, r.score); put(`r.${r.name}.lb.rank`, repLb(r).rank); put(`r.${r.name}.lb.q`, repLb(r).q);
   });
-  if (!(missing && missing.length)) trackChanges(NOW);
+  if (src.live && !(missing && missing.length)) trackChanges(NOW);
   tiles.push({ cs: storeLb });
 
   // Rep goals are the sheet's 125% working goals, always rounded up. Trend is the % of that goal.
@@ -445,9 +452,9 @@ function renderLive({ goals, data, pacing, payout, lb, missing }) {
   const QUAL = [['csat','CSAT',''],['p360','P360','%'],['premium','Premium','%'],['vaf','VAF','$'],['apk','APK',''],['gph','GP / Hr','$']];
   const qualCell = (v, g, kind, key) => `<td class="${v === null ? 'cm' : !(g > 0) ? '' : v >= g ? 'cg' : 'cr'}">${show(v, kind)}${v === null ? '' : dlt(key, kind)}</td>`;
   // CS Nation rank and quintile for one rep (or the store row): "#12" with the quintile underneath
-  const lbCell = (x, key) => {
+  const lbCell = (x, key, goal) => {
     if (x.rank === null && x.q === null) return '<td class="cm">—</td>';
-    return `<td><span class="v ${qTone(x.q)}">${x.rank ? '#' + x.rank.toLocaleString('en-US') : '—'}</span>${x.rank ? dlt(key + '.rank', '', true) : ''}<span class="det">${x.q ? 'Quintile ' + x.q + dlt(key + '.q', '', true) : ''}${x.outOf ? (x.q ? ' · ' : '') + 'of ' + x.outOf.toLocaleString('en-US') : ''}${x.nh ? ' · NH' : ''}</span></td>`;
+    return `<td><span class="v ${qTone(x.q, goal)}">${x.rank ? '#' + x.rank.toLocaleString('en-US') : '—'}</span>${x.rank ? dlt(key + '.rank', '', true) : ''}<span class="det">${x.q ? 'Quintile ' + x.q + dlt(key + '.q', '', true) : ''}${x.outOf ? (x.q ? ' · ' : '') + 'of ' + x.outOf.toLocaleString('en-US') : ''}${x.nh ? ' · NH' : ''}</span></td>`;
   };
   // Units each rep still needs to reach their goal (125%)
   const CORE = [['voice','Voice'],['bts','BTS'],['hsi','HSI']];
@@ -455,13 +462,13 @@ function renderLive({ goals, data, pacing, payout, lb, missing }) {
   const atGoal = r => CORE.every(([k]) => r.val[k] >= goalOf(r.goal[k]));
   const needCell = r => {
     const punch = r.punch !== null && r.punch < punchMin ? `<span class="det cr">Punch ${r1(r.punch)}% (need ${punchMin}%)</span>` : '';
-    if (!posted) return `<td class="l cm">Goals not posted yet${punch}</td>`;
+    if (!posted) return `<td class="l cm">Rep goals not set yet${punch}</td>`;
     const left = CORE.map(([k, l]) => [goalOf(r.goal[k]) - r.val[k], l]).filter(([n]) => n > 0);
     if (left.length) return `<td class="l pay">${left.map(([n, l]) => `${r1(n)} ${l}`).join(' · ')}${atFloor(r) ? '<span class="det cg">✓ 100% floor reached</span>' : ''}${punch}</td>`;
     return `<td class="l pay cg">★ 125% on all three${punch}</td>`;
   };
 
-  let h = `<section class="tiles">${tiles.map(t => t.cs ? csTile(t.cs) : tile(t, days)).join('')}</section>`;
+  let h = `<section class="tiles">${tiles.map(t => t.cs ? csTile(t.cs, src.qGoal) : tile(t, days)).join('')}</section>`;
 
   if (posted && reps.length && reps.every(r => TEAMS[r.name])) {
     const teams = {};
@@ -470,23 +477,24 @@ function renderLive({ goals, data, pacing, payout, lb, missing }) {
     h += `<section class="teams">${list.map((x, i) => `<div class="team ${i ? '' : 'first'}"><div class="tl">${i ? '#' + (i + 1) : 'Leading'} · ${esc(x.t)}</div><div class="ts">${x.avg.toFixed(1)}% <span class="of">avg score · ${x.social} / ${x.size * SOCIAL_GOAL} social</span></div></div>`).join('')}</section>`;
   }
 
-  h += `<section class="card grow" id="c-ind">${head('Individual Leaderboard', 'c-ind', !posted ? 'Net of deacts · Ranked by voice + BTS + HSI until goals are posted' : 'Net of deacts · Goals are 125% · Score counts each category up to 125% · Trending: green on pace for goal · gold on pace for 100% · red under 100%')}<div class="tw"><table>
+  h += `<section class="card grow" id="c-ind">${head('Individual Leaderboard', 'c-ind', !posted ? 'Net of deacts · Ranked by voice + BTS + HSI until rep goals are set' : 'Net of deacts · Goals are 125% · Score counts each category up to 125% · Trending: green on pace for goal · gold on pace for 100% · red under 100%')}<div class="tw"><table>
     <thead><tr><th>#</th><th class="l">Name</th><th>MTD<br>Score</th><th class="hs">CS Nation<br>Rank · Quintile</th><th>Voice</th><th>BTS</th><th>HSI</th><th>New BAN</th><th class="hs">Social</th>${QUAL.map(([k, l, u]) => `<th>${l}<br>${show(q[k], u)}</th>`).join('')}<th class="l">Still needed for 125%</th></tr></thead><tbody>`;
+  const ranked = r => posted || r.units > 0;   // no medals before the first sale
   reps.forEach((r, i) => {
-    h += `<tr${i ? '' : ' class="lead"'}><td>${rbadge(i)}</td><td class="l name">${esc(r.name)}</td><td>${posted ? `<span class="sc">${r.score.toFixed(1)}%</span>${dlt(`r.${r.name}.score`, '%')}<span class="sbar"><i style="width:${Math.max(0, Math.min(100, r.score / STRETCH))}%"></i></span>` : '<span class="cm">—</span>'}</td>${lbCell(repLb(r), `r.${r.name}.lb`)}${['voice','bts','hsi','ban'].map(k => volCell(r, k)).join('')}${socialCell(r)}${QUAL.map(([k, , u]) => qualCell(r.val[k], r.goal[k], u, `r.${r.name}.${k}`)).join('')}${needCell(r)}</tr>`;
+    h += `<tr${i || !ranked(r) ? '' : ' class="lead"'}><td>${ranked(r) ? rbadge(i) : '<span class="cm">—</span>'}</td><td class="l name">${esc(r.name)}</td><td>${posted ? `<span class="sc">${r.score.toFixed(1)}%</span>${dlt(`r.${r.name}.score`, '%')}<span class="sbar"><i style="width:${Math.max(0, Math.min(100, r.score / STRETCH))}%"></i></span>` : '<span class="cm">—</span>'}</td>${lbCell(repLb(r), `r.${r.name}.lb`)}${['voice','bts','hsi','ban'].map(k => volCell(r, k)).join('')}${socialCell(r)}${QUAL.map(([k, , u]) => qualCell(r.val[k], r.goal[k], u, `r.${r.name}.${k}`)).join('')}${needCell(r)}</tr>`;
   });
   const storeCell = (v, goal, hasStretch = true, tail = '', key = '') => {
     const p = trendOf(v, goal, days);
     return `<td>${show(v)}${tail}${key ? dlt(key) : ''}${trendLine(v, p, hasStretch ? tierG(p) : tierCls(p, false))}</td>`;
   };
-  h += `<tr class="store"><td></td><td class="l">Store</td><td></td>${lbCell(storeLb, 's.lb')}${storeCell(actual('voice'), target('voice'), true, '', 's.voice')}${storeCell(actual('bts'), target('bts'), true, ' <span class="of">incl. HSI</span>', 's.bts')}${storeCell(actual('hsi'), target('hsi'), true, '', 's.hsi')}${storeCell(actual('ban'), target('ban'), true, '', 's.ban')}
+  h += `<tr class="store"><td></td><td class="l">Store</td><td></td>${lbCell(storeLb, 's.lb', src.qGoal)}${storeCell(actual('voice'), target('voice'), true, '', 's.voice')}${storeCell(actual('bts'), target('bts'), true, ' <span class="of">incl. HSI</span>', 's.bts')}${storeCell(actual('hsi'), target('hsi'), true, '', 's.hsi')}${storeCell(actual('ban'), target('ban'), true, '', 's.ban')}
     <td>${show(data.store.social)} <span class="of">/ ${socialGoal}</span>${dlt('s.social')}${trendLine(data.store.social, trendOf(data.store.social, socialGoal, days), tierCls(trendOf(data.store.social, socialGoal, days), false))}</td>${QUAL.map(([k, , u]) => qualCell(k === 'vaf' ? vaf : data.store[k], q[k], u, 's.q.' + k)).join('')}<td class="l">${posted ? `${reps.filter(atGoal).length} of ${reps.length} reps at 125% · ${reps.filter(atFloor).length} at 100%+` : ''}</td></tr></tbody></table></div></section>`;
   $('main').innerHTML = h;
 
   $('month-bar').style.width = Math.min(100, days.gone / days.total * 100) + '%';
   $('days').textContent = `Selling day ${days.gone} of ${days.total} · ${days.left} left`;
-  $('sub').innerHTML = `${LIVE.name}: strive for <b>125%</b> · never fall below <b>100%</b> · finish <b>1st or 2nd quintile</b>${posted ? '' : ' · goals not posted yet'}${storeLb.q ? ` · now: <b>quintile ${storeLb.q}</b>` : ''}`;
-  $('chg').textContent = snap.at ? `▲▼ each number's last change · latest update seen ${when(snap.at)}` : 'Change arrows start after the next update';
+  $('sub').innerHTML = `${src.name}: strive for <b>125%</b> · never fall below <b>100%</b> · finish <b>${Q_TEXT[src.qGoal]}</b>${sg.voice.working > 0 ? '' : ' · goals not posted yet'}${storeLb.q ? ` · now: <b>quintile ${storeLb.q}</b>` : ''}`;
+  $('chg').textContent = !src.live ? '' : snap.at ? `▲▼ each number's last change · latest update seen ${when(snap.at)}` : 'Change arrows start after the next update';
 }
 
 /* ===== ARCHIVED MONTHS (June - November layout) ===== */
@@ -568,7 +576,7 @@ function renderArchive({ metrics, reps, storeRow, total }) {
 /* ===== PAGE ===== */
 let curSrc = null, seq = 0;
 function applyTheme(src) {
-  document.body.classList.toggle('archive', !src.live);
+  document.body.classList.toggle('archive', !src.tabs);
 }
 async function fetchData() {
   const src = MONTHS[$('month-selector').value], mine = ++seq;
@@ -576,15 +584,15 @@ async function fetchData() {
   if (curSrc !== src) { curSrc = src; $('main').innerHTML = ''; $('days').textContent = ''; $('month-bar').style.width = '0'; $('sub').textContent = ''; $('sync-label').textContent = 'Loading Data...'; }
   const tag = $('period-tag'), err = $('err'), warn = $('warn');
   try {
-    const result = src.live ? await loadLive(src) : await loadArchive(src);
+    const result = src.tabs ? await loadLive(src) : await loadArchive(src);
     if (mine !== seq) return;   // a newer month was picked while this one loaded
-    src.live ? renderLive(result) : renderArchive(result);
+    src.tabs ? renderLive(result) : renderArchive(result);
     err.classList.remove('show');
     const missing = result.missing || [];
     warn.classList.toggle('show', missing.length > 0);
     warn.textContent = missing.length ? `⚠ Couldn't read: ${missing.join(', ')}. Everything else is current.` : '';
     tag.classList.toggle('live', !!src.live);
-    $('sync-label').textContent = src.live ? `Live Sync · Updated ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : 'Archived Data · Static View';
+    $('sync-label').textContent = src.live ? `Live Sync · Updated ${new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : src.tabs ? 'Past month · Finals still coming in' : 'Archived Data · Static View';
   } catch (e) {
     if (mine !== seq) return;
     console.error(e);
