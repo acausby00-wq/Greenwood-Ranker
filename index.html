@@ -109,6 +109,11 @@ tr.lead td{background:var(--surf)}
 .big .tl{font-size:1.5rem}.big .tv{font-size:5.4rem;line-height:1.05}.big .tv small{font-size:1.7rem}
 #c-today th{font-size:1.15rem}#c-today .name{font-size:1.9rem}#c-today .v{font-size:2.3rem;font-weight:800}#c-today .of{font-size:1.2rem}
 #c-today .z{color:var(--muted);opacity:.55}#c-today .in{font-size:1.25rem;font-weight:600}
+.ready{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:3fr 2fr;gap:.9rem}
+#c-ready{min-height:0;display:flex}#c-ready table{flex:1;height:100%}
+#c-ready th{font-size:1.15rem}#c-ready .name{font-size:1.9rem}#c-ready .in{font-size:1.6rem;font-weight:700}
+.side{display:grid;grid-template-rows:1fr 1fr;gap:.9rem;min-height:0}.side .tile{display:flex;flex-direction:column;justify-content:center;padding-left:2rem}
+.side .tl{font-size:1.8rem}.side .tv{font-size:5.8rem;line-height:1.1}.side .tv small{font-size:1.9rem}.side p{font-size:1.4rem;color:var(--muted)}
 .acc{flex:1 1 auto;min-height:0;display:flex;flex-wrap:wrap;gap:.9rem}
 .acc div{flex:1 1 calc(100% / var(--c) - .9rem);min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.5rem;background:var(--card);border:1px solid var(--soft);border-radius:1rem;padding:1rem 1.6rem;overflow:hidden}
 .acc div.hi{background:var(--band);border:3px solid var(--mag);color:#fff;--muted:#bcd6c6;--accent2:#ff8cc2}
@@ -155,6 +160,7 @@ tr.lead td{background:var(--surf)}
   <div id="main" style="display:contents">
     <div class="screen on" id="s-board"></div>
     <div class="screen" id="s-today"></div>
+    <div class="screen" id="s-ready"></div>
     <div class="screen" id="s-accolades"></div>
   </div>
 </div>
@@ -175,7 +181,7 @@ const TEAMS = {};
 // qGoal: the store's CS Nation quintile goal for the month.
 const MONTHS = [
   { label: "January 2027 (Live)", live: true, name: "January", snapKey: "ec_snap_jan27_v1", qGoal: 1,
-    tabs: { actuals: 5004, goals: 5003, pacing: 5001, updates: 5002, payout: 5007, leaderboard: 5008, today: 5009, accolades: 5010 } },
+    tabs: { actuals: 5004, goals: 5003, pacing: 5001, updates: 5002, payout: 5007, leaderboard: 5008, today: 5009, accolades: 5010, ready: 5012 } },
   { label: "December 2026 (Finals pending)", name: "December", qGoal: 2,
     tabs: { actuals: 4004, goals: 1015228175, pacing: 4001, updates: 4002, payout: 4007, leaderboard: 4008 } },
   { label: "November 2026 (Final)", dataUrl: csv(1104), goalsUrl: csv(1608195320), exclude: ["Visa App Rate", "APK"] },  // never entered for Nov
@@ -371,6 +377,17 @@ function readAccolades(rows) {
     .filter(x => (x.name || x.head) && (!x.until || isNaN(Date.parse(x.until)) || new Date(x.until) >= start));
 }
 
+// "January Readiness": today's Pre-Connects by rep and the sales observation count. No log time yet means the feed isn't running, so the screen stays off.
+function readReady(rows) {
+  const oi = rows.findIndex(r => /^sales observations/i.test(r[0] || '')); if (oi < 0) throw new Error('Readiness rows not found');
+  const di = rows.findIndex((r, i) => i > oi && /of \d+/.test(r[2] || '')), last = rows.slice(di + 1).find(r => r[0] && /\d/.test(r[1] || ''));   // reads "none yet" or the log's column titles before the first email
+  if (di < 0) throw new Error('Pre-Connect count row not found');
+  const names = new Set(['Dominique', 'U-Sun', 'Clove', 'Alani', 'Yakira', 'Nicole', 'Kaleigh', 'Alex', 'Austin']);
+  const reps = rows.slice(oi + 1, di).filter(r => names.has(r[0])).map(r => ({ name: r[0], done: /^done$/i.test(r[1] || '') }));
+  if (!reps.length) throw new Error('Readiness names not found');
+  return last ? { obs: num(rows[oi][1]) || 0, goal: num((rows[oi][2] || '').replace(/\D/g, '')) || 3, reps } : null;
+}
+
 async function loadLive(src) {
   const t = src.tabs;
   const [g, a, p, u, pay, lbRes] = await Promise.allSettled([t.goals, t.actuals, t.pacing, t.updates, t.payout, t.leaderboard].map(id => getCSV(csv(id))));
@@ -385,8 +402,8 @@ async function loadLive(src) {
   data.reps.forEach(r => r.val.social = social ? (social[r.name] ?? 0) : null);
   data.store.social = social ? data.reps.reduce((n, r) => n + r.val.social, 0) : null;
   const opt = async (id, fn) => { try { return id ? fn(await getCSV(csv(id))) : null; } catch (e) { console.warn('Optional tab', id, e); return null; } };
-  const [today, acc] = await Promise.all([opt(t.today, readToday), opt(t.accolades, readAccolades)]);   // extra screens are skipped, not errors, when a tab is missing
-  return { src, goals, data, pacing, payout, lb, missing, today, acc };
+  const [today, acc, ready] = await Promise.all([opt(t.today, readToday), opt(t.accolades, readAccolades), opt(t.ready, readReady)]);   // extra screens are skipped, not errors, when a tab is missing
+  return { src, goals, data, pacing, payout, lb, missing, today, acc, ready };
 }
 
 function score(rep) {
@@ -629,7 +646,7 @@ function renderArchive({ metrics, reps, storeRow, total }) {
 }
 
 /* ===== EXTRA SCREENS: today's sales and accolades ===== */
-let extra = { today: null, acc: null };
+let extra = { today: null, acc: null, ready: null };
 const UNITS = [['voice', 'Voice'], ['bts', 'BTS'], ['hsi', 'HSI'], ['ban', 'New BAN']];
 function renderToday(t) {
   if (!t) return '';
@@ -639,6 +656,16 @@ function renderToday(t) {
     <section class="big">${UNITS.map(([k, l]) => `<div class="tile"><div class="tl">${l}</div><div class="tv"><span class="${g(t.store.g[k]) && t.store.v[k] >= t.store.g[k] ? 'cg' : ''}">${show(t.store.v[k])}</span>${g(t.store.g[k]) ? ` <small>of ${g(t.store.g[k])}</small>` : ''}</div></div>`).join('')}</section>
     <section class="card grow" id="c-today"><table><thead><tr><th class="l">Rep</th>${UNITS.map(([, l]) => `<th>${l}</th>`).join('')}<th>Logged today</th></tr></thead><tbody>${reps.map(r =>
       `<tr><td class="l name">${esc(r.name)}</td>${UNITS.map(([k]) => `<td><span class="v ${!r.v[k] ? 'z' : g(r.g[k]) && r.v[k] >= r.g[k] ? 'cg' : ''}">${show(r.v[k])}</span>${g(r.g[k]) ? ` <span class="of">/ ${g(r.g[k])}</span>` : ''}</td>`).join('')}<td class="in ${r.in || r.total ? 'cg' : 'cm'}">${r.in || r.total ? '✓ Yes' : 'Not yet'}</td></tr>`).join('')}</tbody></table></section>`;
+}
+// Everyone is listed until the schedule is connected, so a blank reads "Not yet" rather than calling out someone who may be off.
+function renderReady(d) {
+  if (!d) return '';
+  const done = d.reps.filter(r => r.done).length, reps = [...d.reps].sort((a, b) => b.done - a.done);
+  const tile = (l, v, of, note, hit) => `<div class="tile"><div class="tl">${l}</div><div class="tv"><span class="${hit ? 'cg' : ''}">${v}</span> <small>${of}</small></div><p>${note}</p></div>`;
+  return `<div class="sh"><h2>Ready for the floor</h2><p>Pre-Connects are due before the floor</p></div>
+    <section class="ready"><div class="card" id="c-ready"><table><thead><tr><th class="l">Rep</th><th>Pre-Connect</th></tr></thead><tbody>${reps.map(r =>
+      `<tr><td class="l name">${esc(r.name)}</td><td class="in ${r.done ? 'cg' : 'cm'}">${r.done ? '✓ Done' : 'Not yet'}</td></tr>`).join('')}</tbody></table></div>
+    <div class="side">${tile('Pre-Connects in', done, 'so far today', 'One per rep before the floor', done === d.reps.length)}${tile('Sales observations', r1(d.obs), `of ${d.goal} today`, 'Counted from Intelocate', d.obs >= d.goal)}</div></section>`;
 }
 // Who leads each category. Ties share the card; a 4-way tie or more isn't a leader.
 function leaders({ data, lb }) {
@@ -670,7 +697,7 @@ function renderAccolades(typed, res, prev) {
 
 /* ===== ROTATION =====
    Seconds on each screen. Empty screens are skipped. Keys: arrows change screen, space pauses, W shows a sample win. */
-const ROTATION = [['s-board', 45], ['s-today', 25], ['s-accolades', 20]];
+const ROTATION = [['s-board', 45], ['s-today', 25], ['s-ready', 20], ['s-accolades', 20]];
 const WIN_SECONDS = 12;
 let onScreen = 's-board', rotTimer = null, paused = false, prevMonth = null;
 const filled = () => ROTATION.filter(([id]) => $(id).innerHTML.trim());
@@ -690,12 +717,14 @@ function step(n) {
 async function renderExtras(res) {
   if (res.today) extra.today = res.today;
   if (res.acc) extra.acc = res.acc;
+  extra.ready = res.ready;   // never hold an old copy: yesterday's "Done" would be wrong
   if (!sold(res) && !prevMonth) {   // nothing sold yet this month: show last month's leaders
     const src = MONTHS.find(m => m.tabs && !m.live);
     if (src) try { prevMonth = await loadLive(src); } catch (e) { console.warn('Last month leaders', e); }
   }
   if (curSrc !== res.src) return;
   $('s-today').innerHTML = renderToday(extra.today);
+  $('s-ready').innerHTML = renderReady(extra.ready);
   $('s-accolades').innerHTML = renderAccolades(extra.acc, res, prevMonth);
   if (!filled().some(([id]) => id === onScreen) || !rotTimer) showScreen(onScreen);
   else { const list = filled(); $('dots').innerHTML = list.length > 1 ? list.map(([s]) => `<i class="${s === onScreen ? 'on' : ''}"></i>`).join('') : ''; }
@@ -768,7 +797,7 @@ function applyTheme(src) {
 async function fetchData() {
   const src = MONTHS[$('month-selector').value], mine = ++seq;
   applyTheme(src);
-  if (curSrc !== src) { curSrc = src; ['s-board', 's-today', 's-accolades'].forEach(id => $(id).innerHTML = ''); extra = { today: null, acc: null }; winQueue.length = 0; if (winsOpen) nextWin(); showScreen('s-board'); $('days').textContent = ''; $('month-bar').style.width = '0'; $('sub').textContent = ''; $('sync-label').textContent = 'Loading Data...'; }
+  if (curSrc !== src) { curSrc = src; ['s-board', 's-today', 's-ready', 's-accolades'].forEach(id => $(id).innerHTML = ''); extra = { today: null, acc: null, ready: null }; winQueue.length = 0; if (winsOpen) nextWin(); showScreen('s-board'); $('days').textContent = ''; $('month-bar').style.width = '0'; $('sub').textContent = ''; $('sync-label').textContent = 'Loading Data...'; }
   const tag = $('period-tag'), err = $('err'), warn = $('warn');
   try {
     const result = src.tabs ? await loadLive(src) : await loadArchive(src);
