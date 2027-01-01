@@ -22,7 +22,7 @@ body.archive .app{height:auto}
 .hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:0 -1.6rem;padding:1rem 1.6rem 1.25rem;background:var(--band);color:#fff;overflow:hidden}
 .rings{position:absolute;right:16rem;top:50%;height:34rem;transform:translateY(-50%);fill:none;stroke:#fff;opacity:.07;pointer-events:none}
 .brand{position:relative;display:flex;align-items:center;gap:2rem}
-.brand svg{height:6.6rem;margin:-.4rem 0;width:auto;display:block}
+.brand svg{height:7rem;margin:-.5rem 0;width:auto;display:block}
 .eyebrow{font-size:1rem;font-weight:600;color:var(--leaf)}
 .title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .sub{font-size:1.25rem;color:#cfe3d6}
@@ -97,6 +97,36 @@ tr.lead td{background:var(--surf)}
 .team.first{border-color:var(--accent)}
 .team .ts{font-size:2rem;font-weight:300}
 
+
+/* rotating screens */
+.screen{display:none}.screen.on{display:contents}
+.dots{display:flex;gap:.4rem;margin-right:.6rem}
+.dots i{width:.7rem;height:.7rem;border-radius:50%;background:#ffffff40}.dots i.on{background:var(--leaf)}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;padding:.3rem .2rem 0}
+.sh h2{font-size:2.6rem;font-weight:800;line-height:1.1;color:var(--accent2)}
+.sh p{font-size:1.25rem;color:var(--muted)}
+.big{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem}
+.big .tl{font-size:1.5rem}.big .tv{font-size:5.4rem;line-height:1.05}.big .tv small{font-size:1.7rem}
+#c-today th{font-size:1.15rem}#c-today .name{font-size:1.9rem}#c-today .v{font-size:2.3rem;font-weight:800}#c-today .of{font-size:1.2rem}
+#c-today .z{color:var(--muted);opacity:.55}#c-today .in{font-size:1.25rem;font-weight:600}
+.acc{flex:1 1 auto;min-height:0;display:flex;flex-wrap:wrap;gap:.9rem}
+.acc div{flex:1 1 calc(100% / var(--c) - .9rem);min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.5rem;background:var(--card);border:1px solid var(--soft);border-radius:1rem;padding:1rem 1.6rem;overflow:hidden}
+.acc div.hi{background:var(--band);border-color:var(--band);color:#fff;--muted:#bcd6c6;--accent2:#a6db5c}
+.acc h3{font-size:1.8rem;font-weight:700;color:var(--accent2);line-height:1.15}
+.acc b{font-size:4rem;font-weight:800;line-height:1.05;overflow-wrap:anywhere}.acc b.sm{font-size:2.6rem}
+.acc p{font-size:1.6rem;color:var(--muted);line-height:1.25}
+.notes{display:flex;flex-direction:column;gap:.5rem}
+.notes p{background:var(--card);border:1px solid var(--soft);border-radius:1rem;padding:.8rem 1.6rem;font-size:1.6rem}
+/* full-screen win alert */
+.win{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;background:#0f3b2c;color:#fff;text-align:center;padding:4rem;overflow:hidden}
+.win.on{display:flex}
+.win h2{font-size:8rem;font-weight:800;line-height:1;overflow-wrap:anywhere}
+.win h3{font-size:4rem;font-weight:700;color:#a6db5c;line-height:1.1}
+.win p{font-size:2rem;color:#cfe3d6}
+.win img,.win h2,.win h3,.win p{position:relative;z-index:1}
+.win i{position:absolute;top:-6vh;width:2.2rem;height:2.2rem;border-radius:80% 0 80% 0;animation:petal linear infinite}
+@keyframes petal{to{transform:translate3d(6vw,116vh,0) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.win i{display:none}}
 </style>
 </head>
 <body>
@@ -104,7 +134,7 @@ tr.lead td{background:var(--surf)}
   <header class="hero">
     <svg class="rings" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="12" stroke-width="4"/><circle cx="100" cy="100" r="24" stroke-width="2.5"/><circle cx="100" cy="100" r="35" stroke-width="5"/><circle cx="100" cy="100" r="49" stroke-width="2.5"/><circle cx="100" cy="100" r="60" stroke-width="4"/><circle cx="100" cy="100" r="74" stroke-width="6"/><circle cx="100" cy="100" r="88" stroke-width="3"/></svg>
     <div class="brand">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="6 0 808 208" role="img" aria-label="Greenwood"><title>Greenwood</title><g style="fill:#FFFFFF;stroke:#FFFFFF" stroke-width="16" stroke-linejoin="round"><g transform="translate(110 104) scale(.46) translate(-250 -212)"><g transform="translate(250 212) rotate(-46)"><path d="M-27-276V-204Q-27-176-9-170L-8 246H8L9-170Q27-176 27-204V-276H14V-210H-14V-276Z"/><path d="M-12 120H12V250Q12 268 0 268T-12 250Z"/></g><g transform="translate(250 212) rotate(46)"><path d="M-36-278H36L31-192Q28-172 9-166L8 246H-8L-9-166Q-28-172-31-192Z"/><path d="M-21-264H-13L-11-196H-19ZM-4-264H4V-196H-4ZM13-264H21L19-196H11Z"/><path d="M-12 120H12V250Q12 268 0 268T-12 250Z"/></g></g></g><g transform="translate(110 104) scale(.46) translate(-250 -212)"><g transform="translate(250 212) rotate(-46)"><path fill="#0F3B2C" d="M-27-276V-204Q-27-176-9-170L-8 246H8L9-170Q27-176 27-204V-276H14V-210H-14V-276Z"/><path fill="#0B8457" d="M-12 120H12V250Q12 268 0 268T-12 250Z"/></g><g transform="translate(250 212) rotate(46)"><path fill="#0F3B2C" d="M-36-278H36L31-192Q28-172 9-166L8 246H-8L-9-166Q-28-172-31-192Z"/><path fill="#A6DB5C" d="M-21-264H-13L-11-196H-19ZM-4-264H4V-196H-4ZM13-264H21L19-196H11Z"/><path fill="#0B8457" d="M-12 120H12V250Q12 268 0 268T-12 250Z"/></g></g><circle cx="110" cy="104" r="81.9" fill="#FFFFFF"/><clipPath id="lh-reversed"><circle cx="110" cy="104" r="70"/></clipPath><circle cx="110" cy="104" r="77" fill="#0F3B2C"/><g clip-path="url(#lh-reversed)"><path fill="#FFF3D6" d="M40 34h140v140h-140Z"/><circle cx="110" cy="97" r="35" fill="#F6B23C"/><path fill="#2C9DB3" d="M40 118h140v70h-140Z"/><path fill="#0B8457" d="M40 108.2Q75 102.6 110 111T180 108.2V119.4H40Z"/><path fill="#0F3B2C" d="M55.4 74.6L64.7 87L59.3 84.7L67.4 99.5L60.4 97.1L70.1 111.9L57.3 109.8L57.3 118L53.5 118L53.5 109.8L40.7 111.9L50.4 97.1L43.4 99.5L51.5 84.7L46.1 87L55.4 74.6Z"/><path fill="#0B8457" d="M55.4 74.6L64.7 87L59.3 84.7L67.4 99.5L60.4 97.1L70.1 111.9L57.3 109.8L57.3 118L55.4 118Z"/><path fill="#0F3B2C" d="M164.6 74.6L173.9 87L168.5 84.7L176.6 99.5L169.6 97.1L179.3 111.9L166.5 109.8L166.5 118L162.7 118L162.7 109.8L149.9 111.9L159.6 97.1L152.6 99.5L160.7 84.7L155.3 87L164.6 74.6Z"/><path fill="#0B8457" d="M164.6 74.6L173.9 87L168.5 84.7L176.6 99.5L169.6 97.1L179.3 111.9L166.5 109.8L166.5 118L164.6 118Z"/><path fill="#0F3B2C" d="M80.6 57.8L93 75.1L85.8 71.7L96.6 92.3L87.3 89L100.2 109.6L83.1 106.6L83.1 118L78.1 118L78.1 106.6L61 109.6L73.9 89L64.6 92.3L75.4 71.7L68.2 75.1L80.6 57.8Z"/><path fill="#0B8457" d="M80.6 57.8L93 75.1L85.8 71.7L96.6 92.3L87.3 89L100.2 109.6L83.1 106.6L83.1 118L80.6 118Z"/><path fill="#0F3B2C" d="M139.4 57.8L151.8 75.1L144.6 71.7L155.4 92.3L146.1 89L159 109.6L141.9 106.6L141.9 118L136.9 118L136.9 106.6L119.8 109.6L132.7 89L123.4 92.3L134.2 71.7L127 75.1L139.4 57.8Z"/><path fill="#0B8457" d="M139.4 57.8L151.8 75.1L144.6 71.7L155.4 92.3L146.1 89L159 109.6L141.9 106.6L141.9 118L139.4 118Z"/><path fill="#0F3B2C" d="M110 39.6L126 62.3L116.7 57.9L130.6 85L118.6 80.6L135.2 107.6L113.3 103.7L113.3 118.7L106.7 118.7L106.7 103.7L84.8 107.6L101.4 80.6L89.4 85L103.3 57.9L94 62.3L110 39.6Z"/><path fill="#0B8457" d="M110 39.6L126 62.3L116.7 57.9L130.6 85L118.6 80.6L135.2 107.6L113.3 103.7L113.3 118.7L110 118.7Z"/><path fill="#0F3B2C" d="M40 115.9H180V119.8H40Z"/><path d="M51.2 129.2q4.9 -4.2 9.8 0t9.8 0q4.9 -4.2 9.8 0t9.8 0" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/><path d="M129.6 129.2q4.9 -4.2 9.8 0t9.8 0q4.9 -4.2 9.8 0t9.8 0" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/><path d="M80.6 136.9q4.9 -4.2 9.8 0t9.8 0q4.9 -4.2 9.8 0t9.8 0q4.9 -4.2 9.8 0t9.8 0" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/></g><circle cx="110" cy="162.8" r="21.5" fill="#0F3B2C"/><ellipse cx="110" cy="151.5" rx="6.2" ry="8.7" fill="#E8558F" transform="rotate(0 110 162.8)"/><ellipse cx="110" cy="151.5" rx="6.2" ry="8.7" fill="#E8558F" transform="rotate(60 110 162.8)"/><ellipse cx="110" cy="151.5" rx="6.2" ry="8.7" fill="#E8558F" transform="rotate(120 110 162.8)"/><ellipse cx="110" cy="151.5" rx="6.2" ry="8.7" fill="#E8558F" transform="rotate(180 110 162.8)"/><ellipse cx="110" cy="151.5" rx="6.2" ry="8.7" fill="#E8558F" transform="rotate(240 110 162.8)"/><ellipse cx="110" cy="151.5" rx="6.2" ry="8.7" fill="#E8558F" transform="rotate(300 110 162.8)"/><circle cx="110" cy="162.8" r="5.7" fill="#F6B23C"/><path fill="#FFFFFF" d="M265.3 133.8Q252.1 133.8 246.7 127.7Q241.2 121.5 243.4 109.1Q244.9 100.9 249.3 95.4Q253.8 89.9 260.8 87.2Q267.8 84.4 277 84.4Q282.6 84.4 287.2 85.5Q291.9 86.7 295.2 88.9Q298.6 91.2 300.1 94.6Q301.5 98 300.7 102.5H285.1Q285.4 101 284.7 99.8Q284.1 98.6 282.8 97.8Q281.5 96.9 279.6 96.5Q277.8 96.1 275.6 96.1Q272.3 96.1 269.7 96.8Q267.1 97.6 265.1 99.1Q263.2 100.6 262 102.7Q260.8 104.8 260.3 107.6L259.7 110.7Q259.1 114.4 260 117Q261 119.6 263.6 120.9Q266.2 122.2 270.4 122.2Q273.4 122.2 276.1 121.5Q278.7 120.8 280.5 119.5Q282.3 118.1 282.6 116.3L282.6 116.1H270L271.8 106.3H300.1L295.3 133H286.5L285.9 128Q283.1 129.9 279.9 131.2Q276.7 132.6 273.1 133.2Q269.5 133.8 265.3 133.8ZM304.9 133 313.5 85.2H349Q354.3 85.2 357.5 87.4Q360.7 89.6 361.9 93.1Q363 96.7 362.3 100.8Q361.4 105.5 358.7 109.1Q355.9 112.7 351.6 114.9L357.7 133H339.5L335 117.5H324L321.2 133ZM326 106.3H340.3Q342.2 106.3 343.7 104.9Q345.2 103.6 345.6 101.4Q345.9 99.9 345.5 98.8Q345.1 97.8 344.2 97.2Q343.3 96.6 342 96.6H327.7ZM364.6 133 373.2 85.2H419.1L417 96.9H387.3L386.2 103.3H411.7L409.7 114.4H384.2L382.9 121.3H413.2L411.1 133ZM419.3 133 427.9 85.2H473.9L471.8 96.9H442L440.9 103.3H466.4L464.4 114.4H438.9L437.6 121.3H467.9L465.8 133ZM473.9 133 482.5 85.2H496.4L512.2 103.7Q512.6 104.2 513.3 105.3Q514.1 106.3 514.8 107.3Q515.6 108.4 516.1 109.2L516.6 109.1Q516.8 107.6 517.2 105.8Q517.5 104.1 517.7 102.8L520.9 85.2H535.8L527.2 133H513.4L497.3 114Q496.3 112.7 495.3 111.5Q494.3 110.2 493.6 109.2L493.1 109.3Q492.9 110.4 492.7 111.9Q492.4 113.5 492.2 114.7L488.9 133ZM545.3 133 541.4 85.2H558.1L559.2 106Q559.3 107.1 559.4 108.5Q559.4 109.8 559.4 111.1Q559.5 112.5 559.5 113.4H559.9Q560.1 112.7 560.5 111.8Q560.8 110.8 561.2 109.8Q561.6 108.8 562 107.8Q562.4 106.8 562.7 106L571.2 85.2H589.1L590.2 106Q590.3 107 590.3 108.3Q590.3 109.6 590.4 111Q590.4 112.4 590.4 113.4H590.8Q591.1 112.6 591.4 111.7Q591.8 110.7 592.2 109.7Q592.6 108.7 593 107.8Q593.4 106.8 593.7 106L602.2 85.2H617.8L596.6 133H578.4L577.1 108.5Q577 107.4 577 106.2Q576.9 105 576.8 103.9Q576.8 102.8 576.7 102.1H576.4Q576 102.9 575.5 104.1Q575.1 105.2 574.6 106.4Q574.1 107.5 573.8 108.5L563.6 133ZM641.2 133.8Q632.3 133.8 626.3 131Q620.4 128.1 618 122.6Q615.5 117 616.9 109.1Q618.4 101.2 622.8 95.6Q627.2 90.1 634.2 87.3Q641.2 84.4 650 84.4Q659.1 84.4 665 87.3Q670.9 90.1 673.3 95.6Q675.8 101.2 674.3 109.1Q672.9 117 668.5 122.6Q664 128.1 657.1 131Q650.2 133.8 641.2 133.8ZM643.3 122.2Q646.1 122.2 648.5 121.3Q650.9 120.5 652.8 119Q654.6 117.4 655.8 115.3Q657 113.2 657.4 110.6L658 107.5Q658.5 105 658 102.9Q657.6 100.8 656.3 99.2Q655 97.7 652.9 96.9Q650.8 96.1 648 96.1Q645.1 96.1 642.7 96.9Q640.3 97.7 638.5 99.2Q636.6 100.8 635.5 102.9Q634.3 105 633.8 107.5L633.3 110.6Q632.8 113.2 633.2 115.3Q633.6 117.4 634.9 119Q636.2 120.5 638.3 121.3Q640.4 122.2 643.3 122.2ZM704.8 133.8Q695.9 133.8 690 131Q684.1 128.1 681.6 122.6Q679.2 117 680.6 109.1Q682 101.2 686.5 95.6Q690.9 90.1 697.9 87.3Q704.8 84.4 713.7 84.4Q722.7 84.4 728.6 87.3Q734.5 90.1 737 95.6Q739.4 101.2 738 109.1Q736.6 117 732.1 122.6Q727.7 128.1 720.8 131Q713.8 133.8 704.8 133.8ZM706.9 122.2Q709.8 122.2 712.2 121.3Q714.6 120.5 716.5 119Q718.3 117.4 719.5 115.3Q720.7 113.2 721.1 110.6L721.7 107.5Q722.1 105 721.7 102.9Q721.3 100.8 720 99.2Q718.7 97.7 716.6 96.9Q714.5 96.1 711.6 96.1Q708.8 96.1 706.4 96.9Q704 97.7 702.1 99.2Q700.3 100.8 699.1 102.9Q698 105 697.5 107.5L696.9 110.6Q696.5 113.2 696.9 115.3Q697.3 117.4 698.6 119Q699.8 120.5 702 121.3Q704.1 122.2 706.9 122.2ZM742 133 750.6 85.2H774.7Q783.2 85.2 788.7 87.9Q794.2 90.6 796.4 95.9Q798.6 101.2 797.2 109.1Q795.8 117 791.7 122.3Q787.5 127.7 781.1 130.3Q774.6 133 766.1 133ZM760.3 121.3H767.5Q770.2 121.3 772.4 120.6Q774.5 119.8 776.1 118.4Q777.8 117 778.8 115Q779.9 113 780.3 110.6L780.8 107.6Q781.3 105.1 781 103.2Q780.6 101.2 779.5 99.8Q778.4 98.4 776.5 97.6Q774.6 96.9 771.9 96.9H764.7Z"/></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 204" role="img" aria-label="Greenwood"><title>Greenwood</title><g transform="translate(2 2) scale(.4)"><circle cx="250" cy="250" r="248" fill="#FFFFFF"/><circle cx="250" cy="250" r="240" fill="#0F3B2C"/><clipPath id="lh-reversed"><circle cx="250" cy="250" r="226"/></clipPath><g clip-path="url(#lh-reversed)"><path fill="#FFF3D6" d="M0 0H500V500H0Z"/><g transform="translate(0 46)"><circle cx="250" cy="164" r="84" fill="#F6B23C"/><path fill="#0B8457" d="M0 204Q120 176 250 200T500 196V240H0Z"/><path fill="#0F3B2C" d="M52 104L76.1 136.1L62.1 129.9L83 168.2L65 162.1L90 200.3L56.9 194.7L56.9 216L47.1 216L47.1 194.7L14 200.3L39 162.1L21 168.2L41.9 129.9L27.9 136.1L52 104Z"/><path fill="#0B8457" d="M52 104L76.1 136.1L62.1 129.9L83 168.2L65 162.1L90 200.3L56.9 194.7L56.9 216L52 216Z"/><path fill="#0F3B2C" d="M448 104L472.1 136.1L458.1 129.9L479 168.2L461 162.1L486 200.3L452.9 194.7L452.9 216L443.1 216L443.1 194.7L410 200.3L435 162.1L417 168.2L437.9 129.9L423.9 136.1L448 104Z"/><path fill="#0B8457" d="M448 104L472.1 136.1L458.1 129.9L479 168.2L461 162.1L486 200.3L452.9 194.7L452.9 216L448 216Z"/><path fill="#0F3B2C" d="M160 74L189.8 114.7L172.5 106.9L198.4 155.4L176.1 147.6L207 196.1L166.1 189L166.1 216L153.9 216L153.9 189L113 196.1L143.9 147.6L121.6 155.4L147.5 106.9L130.2 114.7L160 74Z"/><path fill="#0B8457" d="M160 74L189.8 114.7L172.5 106.9L198.4 155.4L176.1 147.6L207 196.1L166.1 189L166.1 216L160 216Z"/><path fill="#0F3B2C" d="M340 74L369.8 114.7L352.5 106.9L378.4 155.4L356.1 147.6L387 196.1L346.1 189L346.1 216L333.9 216L333.9 189L293 196.1L323.9 147.6L301.6 155.4L327.5 106.9L310.2 114.7L340 74Z"/><path fill="#0B8457" d="M340 74L369.8 114.7L352.5 106.9L378.4 155.4L356.1 147.6L387 196.1L346.1 189L346.1 216L340 216Z"/><path fill="#0F3B2C" d="M104 38L139.5 89L118.9 79.2L149.7 140.1L123.2 130.3L160 191.1L111.3 182.2L111.3 216L96.7 216L96.7 182.2L48 191.1L84.8 130.3L58.3 140.1L89.1 79.2L68.5 89L104 38Z"/><path fill="#0B8457" d="M104 38L139.5 89L118.9 79.2L149.7 140.1L123.2 130.3L160 191.1L111.3 182.2L111.3 216L104 216Z"/><path fill="#0F3B2C" d="M396 38L431.5 89L410.9 79.2L441.7 140.1L415.2 130.3L452 191.1L403.3 182.2L403.3 216L388.7 216L388.7 182.2L340 191.1L376.8 130.3L350.3 140.1L381.1 79.2L360.5 89L396 38Z"/><path fill="#0B8457" d="M396 38L431.5 89L410.9 79.2L441.7 140.1L415.2 130.3L452 191.1L403.3 182.2L403.3 216L396 216Z"/><path fill="#0F3B2C" d="M0 210H500V220H0Z"/><path fill="#2C9DB3" d="M0 218H500V330H0Z"/><path d="M226 240q9-8 18 0t18 0q9-8 18 0t18 0" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><path d="M40 236q9-8 18 0t18 0" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><path d="M252 264q9-8 18 0t18 0" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><path fill="#A6DB5C" d="M0 300Q120 276 250 288T500 292V520H0Z"/><g transform="translate(22 158) scale(1.02)"><g style="fill:#0F3B2C;stroke:#0F3B2C" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"><path d="M34 92C30 52 62 34 98 36C128 36 146 48 152 70L150 104L146 150Q146 156 140 156H120Q114 156 114 150V124Q92 130 74 124V150Q74 156 68 156H48Q42 156 42 150Z"/><circle cx="156" cy="58" r="35"/></g><path d="M180 66Q200 92 212 72Q220 56 210 38" fill="none" stroke="#0F3B2C" stroke-width="30" stroke-linecap="round"/><path d="M36 74Q20 84 24 106" fill="none" stroke="#0F3B2C" stroke-width="15" stroke-linecap="round"/><path d="M180 66Q200 92 212 72Q220 56 210 38" fill="none" stroke="#0B8457" stroke-width="19" stroke-linecap="round"/><path d="M36 74Q20 84 24 106" fill="none" stroke="#0B8457" stroke-width="5" stroke-linecap="round"/><path fill="#0B8457" d="M34 92C30 52 62 34 98 36C128 36 146 48 152 70L150 104L146 150Q146 156 140 156H120Q114 156 114 150V124Q92 130 74 124V150Q74 156 68 156H48Q42 156 42 150Z"/><circle fill="#0B8457" cx="156" cy="58" r="35"/><path d="M94 128V154" stroke="#0F3B2C" stroke-width="0"/><path fill="#FFFFFF" stroke="#0F3B2C" stroke-width="4" stroke-linejoin="round" d="M172 84Q184 104 200 102Q190 92 188 78Z"/><path fill="#A6DB5C" stroke="#0F3B2C" stroke-width="5.5" stroke-linejoin="round" d="M146 30C118 16 98 40 104 68C108 92 130 102 142 88C152 76 142 62 148 48Z"/><circle cx="168" cy="52" r="5" fill="#0F3B2C"/><ellipse cx="56" cy="59.6" rx="4.6" ry="6.4" fill="#E8558F" transform="rotate(0 56 68)"/><ellipse cx="56" cy="59.6" rx="4.6" ry="6.4" fill="#E8558F" transform="rotate(60 56 68)"/><ellipse cx="56" cy="59.6" rx="4.6" ry="6.4" fill="#E8558F" transform="rotate(120 56 68)"/><ellipse cx="56" cy="59.6" rx="4.6" ry="6.4" fill="#E8558F" transform="rotate(180 56 68)"/><ellipse cx="56" cy="59.6" rx="4.6" ry="6.4" fill="#E8558F" transform="rotate(240 56 68)"/><ellipse cx="56" cy="59.6" rx="4.6" ry="6.4" fill="#E8558F" transform="rotate(300 56 68)"/><circle cx="56" cy="68" r="4.2" fill="#F6B23C"/><ellipse cx="84" cy="47.4" rx="3.6" ry="5.1" fill="#FFFFFF" transform="rotate(0 84 54)"/><ellipse cx="84" cy="47.4" rx="3.6" ry="5.1" fill="#FFFFFF" transform="rotate(60 84 54)"/><ellipse cx="84" cy="47.4" rx="3.6" ry="5.1" fill="#FFFFFF" transform="rotate(120 84 54)"/><ellipse cx="84" cy="47.4" rx="3.6" ry="5.1" fill="#FFFFFF" transform="rotate(180 84 54)"/><ellipse cx="84" cy="47.4" rx="3.6" ry="5.1" fill="#FFFFFF" transform="rotate(240 84 54)"/><ellipse cx="84" cy="47.4" rx="3.6" ry="5.1" fill="#FFFFFF" transform="rotate(300 84 54)"/><circle cx="84" cy="54" r="3.3" fill="#F6B23C"/><ellipse cx="82" cy="77.6" rx="4.6" ry="6.4" fill="#F6B23C" transform="rotate(0 82 86)"/><ellipse cx="82" cy="77.6" rx="4.6" ry="6.4" fill="#F6B23C" transform="rotate(60 82 86)"/><ellipse cx="82" cy="77.6" rx="4.6" ry="6.4" fill="#F6B23C" transform="rotate(120 82 86)"/><ellipse cx="82" cy="77.6" rx="4.6" ry="6.4" fill="#F6B23C" transform="rotate(180 82 86)"/><ellipse cx="82" cy="77.6" rx="4.6" ry="6.4" fill="#F6B23C" transform="rotate(240 82 86)"/><ellipse cx="82" cy="77.6" rx="4.6" ry="6.4" fill="#F6B23C" transform="rotate(300 82 86)"/><circle cx="82" cy="86" r="4.2" fill="#0F3B2C"/><ellipse cx="56" cy="91.4" rx="3.6" ry="5.1" fill="#FFFFFF" transform="rotate(0 56 98)"/><ellipse cx="56" cy="91.4" rx="3.6" ry="5.1" fill="#FFFFFF" transform="rotate(60 56 98)"/><ellipse cx="56" cy="91.4" rx="3.6" ry="5.1" fill="#FFFFFF" transform="rotate(120 56 98)"/><ellipse cx="56" cy="91.4" rx="3.6" ry="5.1" fill="#FFFFFF" transform="rotate(180 56 98)"/><ellipse cx="56" cy="91.4" rx="3.6" ry="5.1" fill="#FFFFFF" transform="rotate(240 56 98)"/><ellipse cx="56" cy="91.4" rx="3.6" ry="5.1" fill="#FFFFFF" transform="rotate(300 56 98)"/><circle cx="56" cy="98" r="3.3" fill="#F6B23C"/><ellipse cx="58" cy="124" rx="3.3" ry="4.6" fill="#E8558F" transform="rotate(0 58 130)"/><ellipse cx="58" cy="124" rx="3.3" ry="4.6" fill="#E8558F" transform="rotate(60 58 130)"/><ellipse cx="58" cy="124" rx="3.3" ry="4.6" fill="#E8558F" transform="rotate(120 58 130)"/><ellipse cx="58" cy="124" rx="3.3" ry="4.6" fill="#E8558F" transform="rotate(180 58 130)"/><ellipse cx="58" cy="124" rx="3.3" ry="4.6" fill="#E8558F" transform="rotate(240 58 130)"/><ellipse cx="58" cy="124" rx="3.3" ry="4.6" fill="#E8558F" transform="rotate(300 58 130)"/><circle cx="58" cy="130" r="3" fill="#F6B23C"/><ellipse cx="112" cy="100.8" rx="4" ry="5.5" fill="#E8558F" transform="rotate(0 112 108)"/><ellipse cx="112" cy="100.8" rx="4" ry="5.5" fill="#E8558F" transform="rotate(60 112 108)"/><ellipse cx="112" cy="100.8" rx="4" ry="5.5" fill="#E8558F" transform="rotate(120 112 108)"/><ellipse cx="112" cy="100.8" rx="4" ry="5.5" fill="#E8558F" transform="rotate(180 112 108)"/><ellipse cx="112" cy="100.8" rx="4" ry="5.5" fill="#E8558F" transform="rotate(240 112 108)"/><ellipse cx="112" cy="100.8" rx="4" ry="5.5" fill="#E8558F" transform="rotate(300 112 108)"/><circle cx="112" cy="108" r="3.6" fill="#F6B23C"/><ellipse cx="131" cy="128" rx="3.3" ry="4.6" fill="#FFFFFF" transform="rotate(0 131 134)"/><ellipse cx="131" cy="128" rx="3.3" ry="4.6" fill="#FFFFFF" transform="rotate(60 131 134)"/><ellipse cx="131" cy="128" rx="3.3" ry="4.6" fill="#FFFFFF" transform="rotate(120 131 134)"/><ellipse cx="131" cy="128" rx="3.3" ry="4.6" fill="#FFFFFF" transform="rotate(180 131 134)"/><ellipse cx="131" cy="128" rx="3.3" ry="4.6" fill="#FFFFFF" transform="rotate(240 131 134)"/><ellipse cx="131" cy="128" rx="3.3" ry="4.6" fill="#FFFFFF" transform="rotate(300 131 134)"/><circle cx="131" cy="134" r="3" fill="#F6B23C"/><ellipse cx="124" cy="50.8" rx="4" ry="5.5" fill="#E8558F" transform="rotate(0 124 58)"/><ellipse cx="124" cy="50.8" rx="4" ry="5.5" fill="#E8558F" transform="rotate(60 124 58)"/><ellipse cx="124" cy="50.8" rx="4" ry="5.5" fill="#E8558F" transform="rotate(120 124 58)"/><ellipse cx="124" cy="50.8" rx="4" ry="5.5" fill="#E8558F" transform="rotate(180 124 58)"/><ellipse cx="124" cy="50.8" rx="4" ry="5.5" fill="#E8558F" transform="rotate(240 124 58)"/><ellipse cx="124" cy="50.8" rx="4" ry="5.5" fill="#E8558F" transform="rotate(300 124 58)"/><circle cx="124" cy="58" r="3.6" fill="#F6B23C"/><ellipse cx="210" cy="32.2" rx="4.3" ry="6" fill="#E8558F" transform="rotate(0 210 40)"/><ellipse cx="210" cy="32.2" rx="4.3" ry="6" fill="#E8558F" transform="rotate(60 210 40)"/><ellipse cx="210" cy="32.2" rx="4.3" ry="6" fill="#E8558F" transform="rotate(120 210 40)"/><ellipse cx="210" cy="32.2" rx="4.3" ry="6" fill="#E8558F" transform="rotate(180 210 40)"/><ellipse cx="210" cy="32.2" rx="4.3" ry="6" fill="#E8558F" transform="rotate(240 210 40)"/><ellipse cx="210" cy="32.2" rx="4.3" ry="6" fill="#E8558F" transform="rotate(300 210 40)"/><circle cx="210" cy="40" r="3.9" fill="#F6B23C"/></g><g transform="translate(282 162)"><path d="M118 38Q106 24 118 10T118-20" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/><path d="M138 42Q128 30 138 18T138-6" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/><g style="fill:#FFFFFF;stroke:#FFFFFF" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"><path d="M82 84H150Q148 116 116 116T82 84Z"/><path d="M98 112L88 156M134 112L144 156M93 138H139" stroke-width="7" stroke-linecap="round"/></g><path fill="#22302B" d="M82 84H150Q148 116 116 116T82 84Z"/><path d="M98 112L88 156M134 112L144 156M93 138H139" fill="none" stroke="#22302B" stroke-width="7" stroke-linecap="round"/><path fill="#F2682A" d="M90 82Q88 68 98 60Q100 70 106 70Q106 56 117 48Q118 62 126 68Q130 64 131 58Q144 70 142 82Z"/><path fill="#F6B23C" d="M102 82Q102 74 109 72Q112 66 117 62Q119 72 126 74Q130 76 130 82Z"/><path d="M80 83H152" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><g style="fill:#0F3B2C;stroke:#0F3B2C" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"><path d="M20 92H56L58 156H42L39 112L35 156H18Z"/><path d="M18 50Q20 38 38 38Q56 38 58 52L58 98H18Z"/><path d="M36 52H56L60 110H32Z"/><circle cx="40" cy="20" r="17"/><path d="M22 16Q22-2 40-2Q57-2 58 12H72Q74 18 68 18H22Z"/></g><path d="M36 56L56 74L80 62" fill="none" stroke="#0F3B2C" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path fill="#1B7488" d="M20 92H56L58 156H42L39 112L35 156H18Z"/><path fill="#E8558F" d="M18 50Q20 38 38 38Q56 38 58 52L58 98H18Z"/><path fill="#FFFFFF" d="M36 52H56L60 110H32Z"/><circle fill="#A8683F" cx="40" cy="20" r="17"/><path fill="#A6DB5C" d="M22 16Q22-2 40-2Q57-2 58 12H72Q74 18 68 18H22Z"/><path d="M35 53L46 64" fill="none" stroke="#E8558F" stroke-width="16" stroke-linecap="round"/><path d="M36 56L56 74L80 62" fill="none" stroke="#A8683F" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 62L108 52" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/><path fill="#FFFFFF" d="M104 46L124 42L126 52L108 59Z"/></g></g><circle cx="250" cy="436" r="34.2" fill="#0F3B2C"/><ellipse cx="250" cy="418" rx="9.9" ry="13.8" fill="#E8558F" transform="rotate(0 250 436)"/><ellipse cx="250" cy="418" rx="9.9" ry="13.8" fill="#E8558F" transform="rotate(60 250 436)"/><ellipse cx="250" cy="418" rx="9.9" ry="13.8" fill="#E8558F" transform="rotate(120 250 436)"/><ellipse cx="250" cy="418" rx="9.9" ry="13.8" fill="#E8558F" transform="rotate(180 250 436)"/><ellipse cx="250" cy="418" rx="9.9" ry="13.8" fill="#E8558F" transform="rotate(240 250 436)"/><ellipse cx="250" cy="418" rx="9.9" ry="13.8" fill="#E8558F" transform="rotate(300 250 436)"/><circle cx="250" cy="436" r="9" fill="#F6B23C"/><circle cx="196" cy="430" r="25.1" fill="#0F3B2C"/><ellipse cx="196" cy="416.8" rx="7.3" ry="10.1" fill="#FFFFFF" transform="rotate(0 196 430)"/><ellipse cx="196" cy="416.8" rx="7.3" ry="10.1" fill="#FFFFFF" transform="rotate(60 196 430)"/><ellipse cx="196" cy="416.8" rx="7.3" ry="10.1" fill="#FFFFFF" transform="rotate(120 196 430)"/><ellipse cx="196" cy="416.8" rx="7.3" ry="10.1" fill="#FFFFFF" transform="rotate(180 196 430)"/><ellipse cx="196" cy="416.8" rx="7.3" ry="10.1" fill="#FFFFFF" transform="rotate(240 196 430)"/><ellipse cx="196" cy="416.8" rx="7.3" ry="10.1" fill="#FFFFFF" transform="rotate(300 196 430)"/><circle cx="196" cy="430" r="6.6" fill="#F6B23C"/><circle cx="304" cy="430" r="25.1" fill="#0F3B2C"/><ellipse cx="304" cy="416.8" rx="7.3" ry="10.1" fill="#FFFFFF" transform="rotate(0 304 430)"/><ellipse cx="304" cy="416.8" rx="7.3" ry="10.1" fill="#FFFFFF" transform="rotate(60 304 430)"/><ellipse cx="304" cy="416.8" rx="7.3" ry="10.1" fill="#FFFFFF" transform="rotate(120 304 430)"/><ellipse cx="304" cy="416.8" rx="7.3" ry="10.1" fill="#FFFFFF" transform="rotate(180 304 430)"/><ellipse cx="304" cy="416.8" rx="7.3" ry="10.1" fill="#FFFFFF" transform="rotate(240 304 430)"/><ellipse cx="304" cy="416.8" rx="7.3" ry="10.1" fill="#FFFFFF" transform="rotate(300 304 430)"/><circle cx="304" cy="430" r="6.6" fill="#F6B23C"/><circle cx="150" cy="412" r="18.2" fill="#0F3B2C"/><ellipse cx="150" cy="402.4" rx="5.3" ry="7.4" fill="#E8558F" transform="rotate(0 150 412)"/><ellipse cx="150" cy="402.4" rx="5.3" ry="7.4" fill="#E8558F" transform="rotate(60 150 412)"/><ellipse cx="150" cy="402.4" rx="5.3" ry="7.4" fill="#E8558F" transform="rotate(120 150 412)"/><ellipse cx="150" cy="402.4" rx="5.3" ry="7.4" fill="#E8558F" transform="rotate(180 150 412)"/><ellipse cx="150" cy="402.4" rx="5.3" ry="7.4" fill="#E8558F" transform="rotate(240 150 412)"/><ellipse cx="150" cy="402.4" rx="5.3" ry="7.4" fill="#E8558F" transform="rotate(300 150 412)"/><circle cx="150" cy="412" r="4.8" fill="#F6B23C"/><circle cx="350" cy="412" r="18.2" fill="#0F3B2C"/><ellipse cx="350" cy="402.4" rx="5.3" ry="7.4" fill="#E8558F" transform="rotate(0 350 412)"/><ellipse cx="350" cy="402.4" rx="5.3" ry="7.4" fill="#E8558F" transform="rotate(60 350 412)"/><ellipse cx="350" cy="402.4" rx="5.3" ry="7.4" fill="#E8558F" transform="rotate(120 350 412)"/><ellipse cx="350" cy="402.4" rx="5.3" ry="7.4" fill="#E8558F" transform="rotate(180 350 412)"/><ellipse cx="350" cy="402.4" rx="5.3" ry="7.4" fill="#E8558F" transform="rotate(240 350 412)"/><ellipse cx="350" cy="402.4" rx="5.3" ry="7.4" fill="#E8558F" transform="rotate(300 350 412)"/><circle cx="350" cy="412" r="4.8" fill="#F6B23C"/></g></g><path fill="#FFFFFF" d="M269.3 134.8Q256.1 134.8 250.7 128.7Q245.2 122.5 247.4 110.1Q248.9 101.9 253.3 96.4Q257.8 90.9 264.8 88.2Q271.8 85.4 281 85.4Q286.6 85.4 291.2 86.5Q295.9 87.7 299.2 89.9Q302.6 92.2 304.1 95.6Q305.5 99 304.7 103.5H289.1Q289.4 102 288.7 100.8Q288.1 99.6 286.8 98.8Q285.5 97.9 283.6 97.5Q281.8 97.1 279.6 97.1Q276.3 97.1 273.7 97.8Q271.1 98.6 269.1 100.1Q267.2 101.6 266 103.7Q264.8 105.8 264.3 108.6L263.7 111.7Q263.1 115.4 264 118Q265 120.6 267.6 121.9Q270.2 123.2 274.4 123.2Q277.4 123.2 280.1 122.5Q282.7 121.8 284.5 120.5Q286.3 119.1 286.6 117.3L286.6 117.1H274L275.8 107.3H304.1L299.3 134H290.5L289.9 129Q287.1 130.9 283.9 132.2Q280.7 133.6 277.1 134.2Q273.5 134.8 269.3 134.8ZM308.9 134 317.5 86.2H353Q358.3 86.2 361.5 88.4Q364.7 90.6 365.9 94.1Q367 97.7 366.3 101.8Q365.4 106.5 362.7 110.1Q359.9 113.7 355.6 115.9L361.7 134H343.5L339 118.5H328L325.2 134ZM330 107.3H344.3Q346.2 107.3 347.7 105.9Q349.2 104.6 349.6 102.4Q349.9 100.9 349.5 99.8Q349.1 98.8 348.2 98.2Q347.3 97.6 346 97.6H331.7ZM368.6 134 377.2 86.2H423.1L421 97.9H391.3L390.2 104.3H415.7L413.7 115.4H388.2L386.9 122.3H417.2L415.1 134ZM423.3 134 431.9 86.2H477.9L475.8 97.9H446L444.9 104.3H470.4L468.4 115.4H442.9L441.6 122.3H471.9L469.8 134ZM477.9 134 486.5 86.2H500.4L516.2 104.7Q516.6 105.2 517.3 106.3Q518.1 107.3 518.8 108.3Q519.6 109.4 520.1 110.2L520.6 110.1Q520.8 108.6 521.2 106.8Q521.5 105.1 521.7 103.8L524.9 86.2H539.8L531.2 134H517.4L501.3 115Q500.3 113.7 499.3 112.5Q498.3 111.2 497.6 110.2L497.1 110.3Q496.9 111.4 496.7 112.9Q496.4 114.5 496.2 115.7L492.9 134ZM549.3 134 545.4 86.2H562.1L563.2 107Q563.3 108.1 563.4 109.5Q563.4 110.8 563.4 112.1Q563.5 113.5 563.5 114.4H563.9Q564.1 113.7 564.5 112.8Q564.8 111.8 565.2 110.8Q565.6 109.8 566 108.8Q566.4 107.8 566.7 107L575.2 86.2H593.1L594.2 107Q594.3 108 594.3 109.3Q594.3 110.6 594.4 112Q594.4 113.4 594.4 114.4H594.8Q595.1 113.6 595.4 112.7Q595.8 111.7 596.2 110.7Q596.6 109.7 597 108.8Q597.4 107.8 597.7 107L606.2 86.2H621.8L600.6 134H582.4L581.1 109.5Q581 108.4 581 107.2Q580.9 106 580.8 104.9Q580.8 103.8 580.7 103.1H580.4Q580 103.9 579.5 105.1Q579.1 106.2 578.6 107.4Q578.1 108.5 577.8 109.5L567.6 134ZM645.2 134.8Q636.3 134.8 630.3 132Q624.4 129.1 622 123.6Q619.5 118 620.9 110.1Q622.4 102.2 626.8 96.6Q631.2 91.1 638.2 88.3Q645.2 85.4 654 85.4Q663.1 85.4 669 88.3Q674.9 91.1 677.3 96.6Q679.8 102.2 678.3 110.1Q676.9 118 672.5 123.6Q668 129.1 661.1 132Q654.2 134.8 645.2 134.8ZM647.3 123.2Q650.1 123.2 652.5 122.3Q654.9 121.5 656.8 120Q658.6 118.4 659.8 116.3Q661 114.2 661.4 111.6L662 108.5Q662.5 106 662 103.9Q661.6 101.8 660.3 100.2Q659 98.7 656.9 97.9Q654.8 97.1 652 97.1Q649.1 97.1 646.7 97.9Q644.3 98.7 642.5 100.2Q640.6 101.8 639.5 103.9Q638.3 106 637.8 108.5L637.3 111.6Q636.8 114.2 637.2 116.3Q637.6 118.4 638.9 120Q640.2 121.5 642.3 122.3Q644.4 123.2 647.3 123.2ZM708.8 134.8Q699.9 134.8 694 132Q688.1 129.1 685.6 123.6Q683.2 118 684.6 110.1Q686 102.2 690.5 96.6Q694.9 91.1 701.9 88.3Q708.8 85.4 717.7 85.4Q726.7 85.4 732.6 88.3Q738.5 91.1 741 96.6Q743.4 102.2 742 110.1Q740.6 118 736.1 123.6Q731.7 129.1 724.8 132Q717.8 134.8 708.8 134.8ZM710.9 123.2Q713.8 123.2 716.2 122.3Q718.6 121.5 720.5 120Q722.3 118.4 723.5 116.3Q724.7 114.2 725.1 111.6L725.7 108.5Q726.1 106 725.7 103.9Q725.3 101.8 724 100.2Q722.7 98.7 720.6 97.9Q718.5 97.1 715.6 97.1Q712.8 97.1 710.4 97.9Q708 98.7 706.1 100.2Q704.3 101.8 703.1 103.9Q702 106 701.5 108.5L700.9 111.6Q700.5 114.2 700.9 116.3Q701.3 118.4 702.6 120Q703.8 121.5 706 122.3Q708.1 123.2 710.9 123.2ZM746 134 754.6 86.2H778.7Q787.2 86.2 792.7 88.9Q798.2 91.6 800.4 96.9Q802.6 102.2 801.2 110.1Q799.8 118 795.7 123.3Q791.5 128.7 785.1 131.3Q778.6 134 770.1 134ZM764.3 122.3H771.5Q774.2 122.3 776.4 121.6Q778.5 120.8 780.1 119.4Q781.8 118 782.8 116Q783.9 114 784.3 111.6L784.8 108.6Q785.3 106.1 785 104.2Q784.6 102.2 783.5 100.8Q782.4 99.4 780.5 98.6Q778.6 97.9 775.9 97.9H768.7Z"/></svg>
       <div>
         <h1 class="title">Greenwood Sales</h1>
         <div class="eyebrow">Connectivity Source · Emerald City · Greenwood, SC</div>
@@ -113,7 +143,7 @@ tr.lead td{background:var(--surf)}
     </div>
     <div class="hero-right">
       <div class="row"><select id="month-selector" class="month-selector" onchange="fetchData()"></select><button class="btn" id="theme-toggle" onclick="toggleTheme()">Dark</button></div>
-      <div class="days" id="days"></div>
+      <div class="row"><div class="dots" id="dots"></div><div class="days" id="days"></div></div>
       <div class="chg" id="chg"></div>
       <div class="tag-sync" id="period-tag"><span class="dot"></span><span id="sync-label">Loading Data...</span></div>
     </div>
@@ -121,7 +151,11 @@ tr.lead td{background:var(--surf)}
   </header>
   <div class="msg err" id="err"></div>
   <div class="msg warnbar" id="warn"></div>
-  <div id="main" style="display:contents"></div>
+  <div id="main" style="display:contents">
+    <div class="screen on" id="s-board"></div>
+    <div class="screen" id="s-today"></div>
+    <div class="screen" id="s-accolades"></div>
+  </div>
 </div>
 
 <script>
@@ -140,7 +174,7 @@ const TEAMS = {};
 // qGoal: the store's CS Nation quintile goal for the month.
 const MONTHS = [
   { label: "January 2027 (Live)", live: true, name: "January", snapKey: "ec_snap_jan27_v1", qGoal: 1,
-    tabs: { actuals: 5004, goals: 5003, pacing: 5001, updates: 5002, payout: 5007, leaderboard: 5008 } },
+    tabs: { actuals: 5004, goals: 5003, pacing: 5001, updates: 5002, payout: 5007, leaderboard: 5008, today: 5009, accolades: 5010 } },
   { label: "December 2026 (Finals pending)", name: "December", qGoal: 2,
     tabs: { actuals: 4004, goals: 1015228175, pacing: 4001, updates: 4002, payout: 4007, leaderboard: 4008 } },
   { label: "November 2026 (Final)", dataUrl: csv(1104), goalsUrl: csv(1608195320), exclude: ["Visa App Rate", "APK"] },  // never entered for Nov
@@ -317,6 +351,25 @@ function readLeaderboard(rows) {
   return { store: one(rows.find(r => isStore(r[0]))), reps };
 }
 
+// "January Today": a header row starting with Rep, each metric followed by its daily goal, then Store
+function readToday(rows) {
+  const hi = rows.findIndex(r => r[0] === 'Rep'); if (hi < 0) throw new Error('Today header not found');
+  const h = rows[hi], at = { voice: h.indexOf('Voice'), bts: h.indexOf('BTS'), hsi: h.indexOf('HSI'), ban: h.indexOf('New BAN') }, inCol = h.findIndex(c => /numbers in/i.test(c));
+  const label = rows.slice(0, hi).map(r => r[0] || '').find(c => /^(mon|tue|wed|thu|fri|sat|sun)\w*,/i.test(c)) || '';
+  const line = r => { const v = {}, g = {}; Object.entries(at).forEach(([k, c]) => { v[k] = c < 0 ? 0 : num(r[c]) ?? 0; g[k] = c < 0 ? null : num(r[c + 1]); }); return { name: r[0], v, g, in: inCol > -1 && !/^(not|no\b|–|-|$)/i.test(r[inCol] || ''), total: v.voice + v.bts + v.hsi }; };
+  const reps = []; let store = null;
+  for (let i = hi + 1; i < rows.length && rows[i][0]; i++) { if (rows[i][0] === 'Store') { store = line(rows[i]); break; } reps.push(line(rows[i])); }
+  if (!store) throw new Error('Today store row not found');
+  return { label, reps, store };
+}
+// "January Accolades": Type (Accolade or Note), Name, Headline, Detail, Show Until (blank = keep showing)
+function readAccolades(rows) {
+  const hi = rows.findIndex(r => r.includes('Headline')); if (hi < 0) throw new Error('Accolades header not found');
+  const h = rows[hi], c = n => h.indexOf(n), start = new Date(); start.setHours(0, 0, 0, 0);
+  return rows.slice(hi + 1).map(r => ({ note: /^note/i.test(r[c('Type')] || ''), name: r[c('Name')] || '', head: r[c('Headline')] || '', detail: r[c('Detail')] || '', until: r[c('Show Until')] || '' }))
+    .filter(x => (x.name || x.head) && (!x.until || isNaN(Date.parse(x.until)) || new Date(x.until) >= start));
+}
+
 async function loadLive(src) {
   const t = src.tabs;
   const [g, a, p, u, pay, lbRes] = await Promise.allSettled([t.goals, t.actuals, t.pacing, t.updates, t.payout, t.leaderboard].map(id => getCSV(csv(id))));
@@ -330,7 +383,9 @@ async function loadLive(src) {
   const lb = attempt(lbRes, readLeaderboard, 'CS Nation leaderboard', { store: { rank: null, outOf: null, q: null }, reps: {} });
   data.reps.forEach(r => r.val.social = social ? (social[r.name] ?? 0) : null);
   data.store.social = social ? data.reps.reduce((n, r) => n + r.val.social, 0) : null;
-  return { src, goals, data, pacing, payout, lb, missing };
+  const opt = async (id, fn) => { try { return id ? fn(await getCSV(csv(id))) : null; } catch (e) { console.warn('Optional tab', id, e); return null; } };
+  const [today, acc] = await Promise.all([opt(t.today, readToday), opt(t.accolades, readAccolades)]);   // extra screens are skipped, not errors, when a tab is missing
+  return { src, goals, data, pacing, payout, lb, missing, today, acc };
 }
 
 function score(rep) {
@@ -488,7 +543,7 @@ function renderLive({ src, goals, data, pacing, payout, lb, missing }) {
   };
   h += `<tr class="store"><td></td><td class="l">Store</td><td></td>${lbCell(storeLb, 's.lb', src.qGoal)}${punchCell(data.store.punch, 's.punch')}${storeCell(actual('voice'), target('voice'), true, '', 's.voice')}${storeCell(actual('bts'), target('bts'), true, ' <span class="of">incl. HSI</span>', 's.bts')}${storeCell(actual('hsi'), target('hsi'), true, '', 's.hsi')}${storeCell(actual('ban'), target('ban'), true, '', 's.ban')}
     <td>${show(data.store.social)} <span class="of">/ ${socialGoal}</span>${dlt('s.social')}${trendLine(data.store.social, trendOf(data.store.social, socialGoal, days), tierCls(trendOf(data.store.social, socialGoal, days), false))}</td>${QUAL.map(([k, , u]) => qualCell(k === 'vaf' ? vaf : data.store[k], q[k], u, 's.q.' + k)).join('')}<td class="l">${posted ? `${reps.filter(atGoal).length} of ${reps.length} reps at 125% · ${reps.filter(atFloor).length} at 100%+` : ''}</td></tr></tbody></table></div></section>`;
-  $('main').innerHTML = h;
+  $('s-board').innerHTML = h;
 
   $('month-bar').style.width = Math.min(100, days.gone / days.total * 100) + '%';
   $('days').textContent = `Selling day ${days.gone} of ${days.total} · ${days.left} left`;
@@ -567,10 +622,142 @@ function renderArchive({ metrics, reps, storeRow, total }) {
   }
   h += `<section class="card" id="c-ind">${head('Individual Leaderboard', 'c-ind')}<div class="tw"><table><thead><tr><th>#</th><th class="l">Name</th><th>Composite</th>${metrics.map(m => `<th>${m.key}</th>`).join('')}<th class="l">Focus Area</th><th>Gap</th></tr></thead><tbody>${reps.map((r, i) =>
     `<tr><td>${rbadge(i)}</td><td class="l name">${esc(r.name)}</td><td><span class="pill">${r.composite.toFixed(1)}%</span></td>${metrics.map(m => `<td><span class="v ${colorCls(r.data[m.key] / m.goal * 100)}">${unit(r.data[m.key], m.unit)}</span><span class="det">/ ${unit(m.goal, m.unit)}</span></td>`).join('')}<td class="l cr">${r.focus}</td><td class="cr">${r.gap > 0 ? '−' + r.gap.toFixed(1) : 'On track'}</td></tr>`).join('')}</tbody></table></div></section>`;
-  $('main').innerHTML = h;
+  $('s-board').innerHTML = h;
   $('days').textContent = ''; $('chg').textContent = '';
   $('sub').innerHTML = 'Final results';
 }
+
+/* ===== EXTRA SCREENS: today's sales and accolades ===== */
+let extra = { today: null, acc: null };
+const UNITS = [['voice', 'Voice'], ['bts', 'BTS'], ['hsi', 'HSI'], ['ban', 'New BAN']];
+function renderToday(t) {
+  if (!t) return '';
+  const g = x => x > 0 ? r1(x) : null;
+  const reps = t.reps.filter(r => !/^austin$/i.test(r.name) || r.total + r.v.ban > 0).sort((a, b) => b.total - a.total || b.v.ban - a.v.ban || a.name.localeCompare(b.name));
+  return `<div class="sh"><h2>Today's sales</h2><p>${esc(t.label)}${t.label ? ' · ' : ''}As logged by reps, before deacts</p></div>
+    <section class="big">${UNITS.map(([k, l]) => `<div class="tile"><div class="tl">${l}</div><div class="tv"><span class="${g(t.store.g[k]) && t.store.v[k] >= t.store.g[k] ? 'cg' : ''}">${show(t.store.v[k])}</span>${g(t.store.g[k]) ? ` <small>of ${g(t.store.g[k])}</small>` : ''}</div></div>`).join('')}</section>
+    <section class="card grow" id="c-today"><table><thead><tr><th class="l">Rep</th>${UNITS.map(([, l]) => `<th>${l}</th>`).join('')}<th>Logged today</th></tr></thead><tbody>${reps.map(r =>
+      `<tr><td class="l name">${esc(r.name)}</td>${UNITS.map(([k]) => `<td><span class="v ${!r.v[k] ? 'z' : g(r.g[k]) && r.v[k] >= r.g[k] ? 'cg' : ''}">${show(r.v[k])}</span>${g(r.g[k]) ? ` <span class="of">/ ${g(r.g[k])}</span>` : ''}</td>`).join('')}<td class="in ${r.in || r.total ? 'cg' : 'cm'}">${r.in || r.total ? '✓ Yes' : 'Not yet'}</td></tr>`).join('')}</tbody></table></section>`;
+}
+// Who leads each category. Ties share the card; a 4-way tie or more isn't a leader.
+function leaders({ data, lb }) {
+  const out = [], top = (head, get, fmt, low) => {
+    const list = data.reps.map(r => [r.name, get(r)]).filter(([, v]) => v !== null && v !== undefined && v > 0); if (!list.length) return;
+    const best = list.reduce((m, [, v]) => low ? Math.min(m, v) : Math.max(m, v), low ? Infinity : -Infinity), who = list.filter(([, v]) => v === best).map(([n]) => n);
+    if (who.length > 3) return;
+    const name = who.join(' & '), same = out.find(x => x.name === name);   // one card per person, listing everything they lead
+    if (same) { same.heads.push(head); same.detail += ' · ' + fmt(best); } else out.push({ heads: [head], name, detail: fmt(best) });
+  };
+  top('Voice', r => r.val.voice, v => `${r1(v)} net voice`); top('BTS', r => r.val.bts, v => `${r1(v)} net BTS`); top('HSI', r => r.val.hsi, v => `${r1(v)} net HSI`);
+  top('New BAN', r => r.val.ban, v => `${r1(v)} new BANs`); top('CSAT', r => r.val.csat, v => `${r1(v)} CSAT`); top('P360', r => r.val.p360, v => `${r1(v)}% attach`);
+  top('VAF', r => r.val.vaf, v => `${money(v, 2)} per box`);
+  out.forEach(x => { const h = x.heads; x.head = 'Leading ' + (h.length > 1 ? h.slice(0, -1).join(', ') + ' & ' + h[h.length - 1] : h[0]); });
+  const q = data.reps.filter(r => lb.reps[r.name] && lb.reps[r.name].q === 1).map(r => r.name); if (q.length) out.unshift({ head: 'In the 1st quintile', name: q.join(' & '), detail: 'CS Nation leaderboard' });
+  return out;
+}
+const sold = res => res.data.reps.some(r => r.val.voice > 0 || r.val.bts > 0 || r.val.hsi > 0);
+function renderAccolades(typed, res, prev) {
+  const from = sold(res) ? res : prev, auto = from ? leaders(from) : [];
+  const hi = (typed || []).filter(x => !x.note).slice(0, 8), notes = (typed || []).filter(x => x.note).slice(0, 3);
+  const cards = [...hi.map(x => ({ ...x, hi: true })), ...auto].slice(0, 8);
+  if (!cards.length && !notes.length) return '';
+  const card = x => `<div class="${x.hi ? 'hi' : ''}"><h3>${esc(x.head)}</h3><b class="${x.name.length > 13 ? 'sm' : ''}">${esc(x.name)}</b>${x.detail ? `<p>${esc(x.detail)}</p>` : ''}</div>`;
+  return `<div class="sh"><h2>Accolades</h2><p>${auto.length ? (from === res ? `${res.src.name} leaders so far` : `${from.src.name} leaders · finals still coming in`) : ''}</p></div>
+    ${cards.length ? `<section class="acc" style="--c:${cards.length < 4 ? cards.length : Math.ceil(cards.length / 2)}">${cards.map(card).join('')}</section>` : ''}
+    ${notes.length ? `<section class="notes">${notes.map(x => `<p><b>${esc(x.head || x.name)}</b>${x.detail ? ' · ' + esc(x.detail) : ''}</p>`).join('')}</section>` : ''}`;
+}
+
+/* ===== ROTATION =====
+   Seconds on each screen. Empty screens are skipped. Keys: arrows change screen, space pauses, W shows a sample win. */
+const ROTATION = [['s-board', 45], ['s-today', 25], ['s-accolades', 20]];
+const WIN_SECONDS = 12;
+let onScreen = 's-board', rotTimer = null, paused = false, prevMonth = null;
+const filled = () => ROTATION.filter(([id]) => $(id).innerHTML.trim());
+function showScreen(id) {
+  if (!$(id).innerHTML.trim()) id = 's-board';
+  onScreen = id;
+  ROTATION.forEach(([s]) => $(s).classList.toggle('on', s === id));
+  const list = filled();
+  $('dots').innerHTML = list.length > 1 ? list.map(([s]) => `<i class="${s === id ? 'on' : ''}"></i>`).join('') : '';
+  clearTimeout(rotTimer); rotTimer = null;
+  if (!paused && list.length > 1) rotTimer = setTimeout(() => step(1), ROTATION.find(([s]) => s === id)[1] * 1000);
+}
+function step(n) {
+  if (winsOpen || (document.fullscreenElement && document.fullscreenElement !== document.documentElement)) return showScreen(onScreen);   // hold while an alert or a full-screen card is up
+  const ids = filled().map(([id]) => id); if (ids.length) showScreen(ids[(ids.indexOf(onScreen) + n + ids.length) % ids.length]);
+}
+async function renderExtras(res) {
+  if (res.today) extra.today = res.today;
+  if (res.acc) extra.acc = res.acc;
+  if (!sold(res) && !prevMonth) {   // nothing sold yet this month: show last month's leaders
+    const src = MONTHS.find(m => m.tabs && !m.live);
+    if (src) try { prevMonth = await loadLive(src); } catch (e) { console.warn('Last month leaders', e); }
+  }
+  if (curSrc !== res.src) return;
+  $('s-today').innerHTML = renderToday(extra.today);
+  $('s-accolades').innerHTML = renderAccolades(extra.acc, res, prevMonth);
+  if (!filled().some(([id]) => id === onScreen) || !rotTimer) showScreen(onScreen);
+  else { const list = filled(); $('dots').innerHTML = list.length > 1 ? list.map(([s]) => `<i class="${s === onScreen ? 'on' : ''}"></i>`).join('') : ''; }
+}
+
+/* ===== WIN ALERTS =====
+   Compares each refresh with the last one this screen saw. Fires once per win; the first load only records where things stand. */
+const WIN_KEY = LIVE.snapKey + '_wins';
+let winsOpen = false, winTimer = null; const winQueue = [];
+function findWins(res) {
+  let old = null; try { old = JSON.parse(localStorage.getItem(WIN_KEY)); } catch (e) {}
+  const { data, lb, goals, pacing, today } = res, now = { n: {}, g: {}, best: { ...(old && old.best) }, fired: { ...(old && old.fired) }, day: today ? today.label : old && old.day, t: {} }, wins = [];
+  const win = (id, name, head, detail) => { if (!now.fired[id]) { now.fired[id] = 1; wins.push({ name, head, detail }); } };
+  // Goal lines only count when the goal itself hasn't just changed
+  const goal = (key, name, v, official, working, what) => {
+    if (v === null || v === undefined) return;
+    now.n[key] = v; now.g[key] = working;
+    if (!old || !(working > 0) || old.g[key] !== working || old.n[key] === undefined) return;
+    if (old.n[key] < working && v >= working) { now.fired[key + '.100'] = 1; win(key + '.125', name, `125% of ${what}!`, `${r1(v)} net this month`); }
+    else if (old.n[key] < official && v >= official) win(key + '.100', name, `100% of ${what}!`, `${r1(v)} net this month`);
+  };
+  data.reps.forEach(r => [['voice', 'Voice goal'], ['bts', 'BTS goal'], ['hsi', 'HSI goal']].forEach(([k, l]) => goal(`${r.name}.${k}`, r.name, r.val[k], up(r.goal[k] / STRETCH), up(r.goal[k]), l)));
+  if (pacing) [['voice', 'the store Voice goal'], ['bts', 'the store BTS + HSI goal'], ['hsi', 'the store HSI goal'], ['ban', 'the store New BAN goal']].forEach(([k, l]) => pacing[k] && goal('store.' + k, 'Greenwood', pacing[k].actual, up(goals.store[k].official), up(pacing[k].target), l));
+  // New best CS Nation rank this month
+  const rank = (key, name, x) => { if (!x || !x.rank) return; const b = now.best[key]; if (!b || x.rank < b) { now.best[key] = x.rank; if (old && b) wins.push({ name, head: `New best rank: #${x.rank.toLocaleString('en-US')}`, detail: `CS Nation leaderboard · was #${b.toLocaleString('en-US')}` }); } };
+  rank('store', 'Greenwood', lb.store); data.reps.forEach(r => rank(r.name + ((lb.reps[r.name] || {}).nh ? '.nh' : ''), r.name, lb.reps[r.name]));
+  // Sales just logged on today's board
+  if (today) today.reps.forEach(r => {
+    now.t[r.name] = r.v; const was = old && old.day === today.label ? old.t[r.name] : null; if (!was) return;
+    const add = UNITS.slice(0, 3).map(([k, l]) => [r.v[k] - (was[k] || 0), l]).filter(([n]) => n > 0);
+    if (add.length) wins.push({ name: r.name, head: add.map(([n, l]) => `+${r1(n)} ${l}`).join(' · '), detail: `Just logged · ${r1(r.total)} today` });
+  }); else if (old) now.t = old.t;
+  // A tab that didn't load keeps its last known numbers
+  if (old) { now.n = { ...old.n, ...now.n }; now.g = { ...old.g, ...now.g }; }
+  try { localStorage.setItem(WIN_KEY, JSON.stringify(now)); } catch (e) {}
+  return wins;
+}
+function playWins(list) {
+  winQueue.push(...list); winQueue.splice(6);   // never more than 6 in a row
+  if (!winsOpen) nextWin();
+}
+function nextWin() {
+  clearTimeout(winTimer);
+  const w = winQueue.shift(), el = $('win');
+  if (!w) { winsOpen = false; el.classList.remove('on'); el.innerHTML = ''; showScreen(onScreen); return; }
+  winsOpen = true; clearTimeout(rotTimer);
+  const colors = ['#e8558f', '#a6db5c', '#f6b23c', '#ffffff'];
+  el.innerHTML = Array.from({ length: 22 }, (_, i) => `<i style="left:${(i * 41) % 100}%;background:${colors[i % 4]};animation-duration:${5 + (i % 5)}s;animation-delay:-${(i * 3) % 9}s"></i>`).join('') +
+    `<img src="brand/greenwood-badge.svg" alt="" style="height:22rem">` + `<h2>${esc(w.name)}</h2><h3>${esc(w.head)}</h3><p>${esc(w.detail || '')}</p>`;
+  el.classList.add('on');
+  clearTimeout(winTimer); winTimer = setTimeout(nextWin, WIN_SECONDS * 1000);
+}
+document.addEventListener('keydown', e => {
+  if (/^(SELECT|INPUT)$/.test(e.target.tagName) || !curSrc || !curSrc.live) return;
+  if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1);
+  else if (e.key === ' ') { e.preventDefault(); paused = !paused; showScreen(onScreen); }
+  else if (/^w$/i.test(e.key) && !winsOpen) playWins([{ name: 'Greenwood', head: 'Sample win alert', detail: 'This is how a win looks on the TV' }]);
+});
+
+// Keep the Chromebook screen awake while the page is showing
+async function stayAwake() { try { if (navigator.wakeLock && document.visibilityState === 'visible') await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', stayAwake);
+const openedOn = new Date().toDateString();
 
 /* ===== PAGE ===== */
 let curSrc = null, seq = 0;
@@ -580,12 +767,18 @@ function applyTheme(src) {
 async function fetchData() {
   const src = MONTHS[$('month-selector').value], mine = ++seq;
   applyTheme(src);
-  if (curSrc !== src) { curSrc = src; $('main').innerHTML = ''; $('days').textContent = ''; $('month-bar').style.width = '0'; $('sub').textContent = ''; $('sync-label').textContent = 'Loading Data...'; }
+  if (curSrc !== src) { curSrc = src; ['s-board', 's-today', 's-accolades'].forEach(id => $(id).innerHTML = ''); extra = { today: null, acc: null }; winQueue.length = 0; if (winsOpen) nextWin(); showScreen('s-board'); $('days').textContent = ''; $('month-bar').style.width = '0'; $('sub').textContent = ''; $('sync-label').textContent = 'Loading Data...'; }
   const tag = $('period-tag'), err = $('err'), warn = $('warn');
   try {
     const result = src.tabs ? await loadLive(src) : await loadArchive(src);
     if (mine !== seq) return;   // a newer month was picked while this one loaded
     src.tabs ? renderLive(result) : renderArchive(result);
+    if (src.live) {
+      await renderExtras(result);
+      if (mine !== seq) return;
+      if (!(result.missing || []).length) playWins(findWins(result));
+      if (new Date().toDateString() !== openedOn && !winsOpen) return location.reload();   // once a day, pick up page updates
+    }
     err.classList.remove('show');
     const missing = result.missing || [];
     warn.classList.toggle('show', missing.length > 0);
@@ -616,9 +809,11 @@ function fs(id) {
 window.addEventListener('DOMContentLoaded', () => {
   try { if (localStorage.getItem('ec_theme') === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); $('theme-toggle').textContent = 'Light'; } } catch (e) {}
   $('month-selector').innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m.label}</option>`).join('');
+  stayAwake();
   fetchData();
-  setInterval(fetchData, 300000);
+  setInterval(fetchData, 120000);
 });
 </script>
+<div class="win" id="win" role="status" aria-live="polite"></div>
 </body>
 </html>
