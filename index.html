@@ -279,7 +279,7 @@ function readActuals(rows, goals, month) {
     voice: num(cell(s, 'Voice (Tracker)')), bts: (num(cell(s, 'BTS (Tracker)')) ?? 0) + (num(cell(s, 'HSI (Tracker)')) ?? 0),
     hsi: num(cell(s, 'HSI (Tracker)')), ban: num(cell(s, 'New BAN (Tracker)')),
     csat: nz(num(cell(s, 'CSAT'))), p360: nz(pct(cell(s, 'P360'))), premium: nz(pct(cell(s, 'Premium Mix'))),
-    vaf: nz(num(cell(s, 'VAF'))), apk: nz(num(cell(s, 'APK'))), gph: nz(num(cell(s, 'GP / Labor Hr')))
+    punch: nz(pct(cell(s, 'Perfect Punch'))), vaf: nz(num(cell(s, 'VAF'))), apk: nz(num(cell(s, 'APK'))), gph: nz(num(cell(s, 'GP / Labor Hr')))
   };
   return { reps, store };
 }
@@ -426,10 +426,10 @@ function renderLive({ src, goals, data, pacing, payout, lb, missing }) {
   ['voice', 'bts', 'hsi', 'ban'].forEach(k => put('s.' + k, actual(k)));
   put('s.social', data.store.social); put('s.vaf', vaf); put('s.acc', payout.acc);
   QKEYS.forEach(k => put('s.q.' + k, k === 'vaf' ? vaf : data.store[k]));
-  put('s.lb.rank', storeLb.rank); put('s.lb.q', storeLb.q);
+  put('s.punch', data.store.punch); put('s.lb.rank', storeLb.rank); put('s.lb.q', storeLb.q);
   reps.forEach(r => {
     ['voice', 'bts', 'hsi', 'ban', 'social', ...QKEYS].forEach(k => put(`r.${r.name}.${k}`, r.val[k]));
-    put(`r.${r.name}.score`, r.score); put(`r.${r.name}.lb.rank`, repLb(r).rank); put(`r.${r.name}.lb.q`, repLb(r).q);
+    put(`r.${r.name}.score`, r.score); put(`r.${r.name}.punch`, r.punch); put(`r.${r.name}.lb.rank`, repLb(r).rank); put(`r.${r.name}.lb.q`, repLb(r).q);
   });
   if (src.live && !(missing && missing.length)) trackChanges(NOW);
   tiles.push({ cs: storeLb });
@@ -456,16 +456,17 @@ function renderLive({ src, goals, data, pacing, payout, lb, missing }) {
     if (x.rank === null && x.q === null) return '<td class="cm">—</td>';
     return `<td><span class="v ${qTone(x.q, goal)}">${x.rank ? '#' + x.rank.toLocaleString('en-US') : '—'}</span>${x.rank ? dlt(key + '.rank', '', true) : ''}<span class="det">${x.q ? 'Quintile ' + x.q + dlt(key + '.q', '', true) : ''}${x.outOf ? (x.q ? ' · ' : '') + 'of ' + x.outOf.toLocaleString('en-US') : ''}${x.nh ? ' · NH' : ''}</span></td>`;
   };
+  // Perfect Punch: green at the qualifier or better
+  const punchCell = (v, key) => v === null ? '<td class="cm of">Not entered</td>' : `<td><span class="v ${v >= punchMin ? 'cg' : 'cr'}">${r1(v)}%</span>${dlt(key, '%')}</td>`;
   // Units each rep still needs to reach their goal (125%)
   const CORE = [['voice','Voice'],['bts','BTS'],['hsi','HSI']];
   const atFloor = r => CORE.every(([k]) => r.val[k] >= floorOf(r.goal[k]));
   const atGoal = r => CORE.every(([k]) => r.val[k] >= goalOf(r.goal[k]));
   const needCell = r => {
-    const punch = r.punch !== null && r.punch < punchMin ? `<span class="det cr">Punch ${r1(r.punch)}% (need ${punchMin}%)</span>` : '';
-    if (!posted) return `<td class="l cm">Rep goals not set yet${punch}</td>`;
+    if (!posted) return `<td class="l cm">Rep goals not set yet</td>`;
     const left = CORE.map(([k, l]) => [goalOf(r.goal[k]) - r.val[k], l]).filter(([n]) => n > 0);
-    if (left.length) return `<td class="l pay">${left.map(([n, l]) => `${r1(n)} ${l}`).join(' · ')}${atFloor(r) ? '<span class="det cg">✓ 100% floor reached</span>' : ''}${punch}</td>`;
-    return `<td class="l pay cg">★ 125% on all three${punch}</td>`;
+    if (left.length) return `<td class="l pay">${left.map(([n, l]) => `${r1(n)} ${l}`).join(' · ')}${atFloor(r) ? '<span class="det cg">✓ 100% floor reached</span>' : ''}</td>`;
+    return `<td class="l pay cg">★ 125% on all three</td>`;
   };
 
   let h = `<section class="tiles">${tiles.map(t => t.cs ? csTile(t.cs, src.qGoal) : tile(t, days)).join('')}</section>`;
@@ -478,16 +479,16 @@ function renderLive({ src, goals, data, pacing, payout, lb, missing }) {
   }
 
   h += `<section class="card grow" id="c-ind">${head('Individual Leaderboard', 'c-ind', !posted ? 'Net of deacts · Ranked by voice + BTS + HSI until rep goals are set' : 'Net of deacts · Goals are 125% · Score counts each category up to 125% · Trending: green on pace for goal · gold on pace for 100% · red under 100%')}<div class="tw"><table>
-    <thead><tr><th>#</th><th class="l">Name</th><th>MTD<br>Score</th><th class="hs">CS Nation<br>Rank · Quintile</th><th>Voice</th><th>BTS</th><th>HSI</th><th>New BAN</th><th class="hs">Social</th>${QUAL.map(([k, l, u]) => `<th>${l}<br>${show(q[k], u)}</th>`).join('')}<th class="l">Still needed for 125%</th></tr></thead><tbody>`;
+    <thead><tr><th>#</th><th class="l">Name</th><th>MTD<br>Score</th><th class="hs">CS Nation<br>Rank · Quintile</th><th class="hs">Perfect Punch<br>${punchMin}%</th><th>Voice</th><th>BTS</th><th>HSI</th><th>New BAN</th><th class="hs">Social</th>${QUAL.map(([k, l, u]) => `<th>${l}<br>${show(q[k], u)}</th>`).join('')}<th class="l">Still needed for 125%</th></tr></thead><tbody>`;
   const ranked = r => posted || r.units > 0;   // no medals before the first sale
   reps.forEach((r, i) => {
-    h += `<tr${i || !ranked(r) ? '' : ' class="lead"'}><td>${ranked(r) ? rbadge(i) : '<span class="cm">—</span>'}</td><td class="l name">${esc(r.name)}</td><td>${posted ? `<span class="sc">${r.score.toFixed(1)}%</span>${dlt(`r.${r.name}.score`, '%')}<span class="sbar"><i style="width:${Math.max(0, Math.min(100, r.score / STRETCH))}%"></i></span>` : '<span class="cm">—</span>'}</td>${lbCell(repLb(r), `r.${r.name}.lb`)}${['voice','bts','hsi','ban'].map(k => volCell(r, k)).join('')}${socialCell(r)}${QUAL.map(([k, , u]) => qualCell(r.val[k], r.goal[k], u, `r.${r.name}.${k}`)).join('')}${needCell(r)}</tr>`;
+    h += `<tr${i || !ranked(r) ? '' : ' class="lead"'}><td>${ranked(r) ? rbadge(i) : '<span class="cm">—</span>'}</td><td class="l name">${esc(r.name)}</td><td>${posted ? `<span class="sc">${r.score.toFixed(1)}%</span>${dlt(`r.${r.name}.score`, '%')}<span class="sbar"><i style="width:${Math.max(0, Math.min(100, r.score / STRETCH))}%"></i></span>` : '<span class="cm">—</span>'}</td>${lbCell(repLb(r), `r.${r.name}.lb`)}${punchCell(r.punch, `r.${r.name}.punch`)}${['voice','bts','hsi','ban'].map(k => volCell(r, k)).join('')}${socialCell(r)}${QUAL.map(([k, , u]) => qualCell(r.val[k], r.goal[k], u, `r.${r.name}.${k}`)).join('')}${needCell(r)}</tr>`;
   });
   const storeCell = (v, goal, hasStretch = true, tail = '', key = '') => {
     const p = trendOf(v, goal, days);
     return `<td>${show(v)}${tail}${key ? dlt(key) : ''}${trendLine(v, p, hasStretch ? tierG(p) : tierCls(p, false))}</td>`;
   };
-  h += `<tr class="store"><td></td><td class="l">Store</td><td></td>${lbCell(storeLb, 's.lb', src.qGoal)}${storeCell(actual('voice'), target('voice'), true, '', 's.voice')}${storeCell(actual('bts'), target('bts'), true, ' <span class="of">incl. HSI</span>', 's.bts')}${storeCell(actual('hsi'), target('hsi'), true, '', 's.hsi')}${storeCell(actual('ban'), target('ban'), true, '', 's.ban')}
+  h += `<tr class="store"><td></td><td class="l">Store</td><td></td>${lbCell(storeLb, 's.lb', src.qGoal)}${punchCell(data.store.punch, 's.punch')}${storeCell(actual('voice'), target('voice'), true, '', 's.voice')}${storeCell(actual('bts'), target('bts'), true, ' <span class="of">incl. HSI</span>', 's.bts')}${storeCell(actual('hsi'), target('hsi'), true, '', 's.hsi')}${storeCell(actual('ban'), target('ban'), true, '', 's.ban')}
     <td>${show(data.store.social)} <span class="of">/ ${socialGoal}</span>${dlt('s.social')}${trendLine(data.store.social, trendOf(data.store.social, socialGoal, days), tierCls(trendOf(data.store.social, socialGoal, days), false))}</td>${QUAL.map(([k, , u]) => qualCell(k === 'vaf' ? vaf : data.store[k], q[k], u, 's.q.' + k)).join('')}<td class="l">${posted ? `${reps.filter(atGoal).length} of ${reps.length} reps at 125% · ${reps.filter(atFloor).length} at 100%+` : ''}</td></tr></tbody></table></div></section>`;
   $('main').innerHTML = h;
 
