@@ -686,8 +686,8 @@ function renderToday(t) {
   const reps = t.reps.filter(r => !/^austin$/i.test(r.name) || r.total + r.v.ban > 0).sort((a, b) => b.total - a.total || b.v.ban - a.v.ban || a.name.localeCompare(b.name));
   return `<div class="sh"><h2>Today's sales</h2><p>${esc(t.label)}${t.label ? ' · ' : ''}As logged by reps, before deacts</p></div>
     <section class="big">${UNITS.map(([k, l]) => `<div class="tile"><div class="tl">${l}</div><div class="tv"><span class="${g(t.store.g[k]) && t.store.v[k] >= t.store.g[k] ? 'cg' : ''}">${show(t.store.v[k])}</span>${g(t.store.g[k]) ? ` <small>of ${g(t.store.g[k])}</small>` : ''}</div></div>`).join('')}</section>
-    <section class="card grow" id="c-today"><table><thead><tr><th class="l">Rep</th>${UNITS.map(([, l]) => `<th>${l}</th>`).join('')}<th>Logged today</th></tr></thead><tbody>${reps.map(r =>
-      `<tr><td class="l name">${esc(r.name)}</td>${UNITS.map(([k]) => `<td><span class="v ${!r.v[k] ? 'z' : g(r.g[k]) && r.v[k] >= r.g[k] ? 'cg' : ''}">${show(r.v[k])}</span>${g(r.g[k]) ? ` <span class="of">/ ${g(r.g[k])}</span>` : ''}</td>`).join('')}<td class="in ${r.in || r.total ? 'cg' : 'cm'}">${r.in || r.total ? '✓ Yes' : 'Not yet'}</td></tr>`).join('')}</tbody></table></section>`;
+    <section class="card grow" id="c-today"><table><thead><tr><th class="l">Rep</th>${UNITS.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${reps.map(r =>
+      `<tr><td class="l name">${esc(r.name)}</td>${UNITS.map(([k]) => `<td><span class="v ${!r.v[k] ? 'z' : g(r.g[k]) && r.v[k] >= r.g[k] ? 'cg' : ''}">${show(r.v[k])}</span>${g(r.g[k]) ? ` <span class="of">/ ${g(r.g[k])}</span>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></section>`;
 }
 // Lists who is ticked as on today, plus anyone else who did a Pre-Connect. With nobody ticked it lists everyone, and a blank reads "Not yet" because that person may be off.
 function renderReady(d) {
@@ -708,8 +708,8 @@ function renderBoard(b, t, ready) {
   const cells = r => r.v.map(x => `<td><span class="v ${x ? '' : 'z'}">${r1(x)}</span></td>`).join('');
   return `<div class="sh"><h2>Today's sales</h2><p>${t && t.label ? esc(t.label) + ' · ' : ''}${on.size ? 'On the schedule today · ' : ''}As logged by reps, before deacts</p></div>
     <section class="board"><div class="bl"><div class="big">${b.cols.slice(0, 4).map(tile).join('')}</div>
-    <div class="card grow" id="c-board"><table><thead><tr><th class="l">Rep</th>${b.cols.map(c => `<th>${esc(c)}</th>`).join('')}<th>Logged today</th></tr></thead><tbody>${reps.map(r =>
-      `<tr><td class="l name">${esc(r.name)}</td>${cells(r)}<td class="in ${r.in ? 'cg' : 'cm'}">${r.in ? '✓ Yes' : 'Not yet'}</td></tr>`).join('')}<tr class="st"><td class="l name">Store</td>${cells(b.store)}<td></td></tr></tbody></table></div></div>
+    <div class="card grow" id="c-board"><table><thead><tr><th class="l">Rep</th>${b.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${reps.map(r =>
+      `<tr><td class="l name">${esc(r.name)}</td>${cells(r)}</tr>`).join('')}<tr class="st"><td class="l name">Store</td>${cells(b.store)}</tr></tbody></table></div></div>
     <div class="card goals"><h3>Actual vs. Daily Goal</h3>${b.lines.map(([k, v]) => `<p><span>${esc(k)}</span><b>${esc(v)}</b></p>`).join('')}</div></section>`;
 }
 // Who leads each category. Ties share the card; a 4-way tie or more isn't a leader.
